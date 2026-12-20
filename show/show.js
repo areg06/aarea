@@ -318,6 +318,7 @@ $('import').onchange=async e=>{
   const clean=presets.map((c,i)=>{
    const p=obj.cues[i];if(p.id!==c.id)throw Error();
    const row=structuredClone(c);
+   if(typeof p.label==='string'&&p.label.trim())row.label=p.label.trim().slice(0,86);
    if(typeof p.topic==='string')row.topic=p.topic.slice(0,185);
    if(c.people){
     if(!Array.isArray(p.people)||p.people.length<1||p.people.length>(c.kind==='panel'?6:1))throw Error();
