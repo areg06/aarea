@@ -66,7 +66,7 @@ function runAd(index){
  const base=custom&&replaceAmeria?'association':mode;
  const file=ads[index-1];
  const book=!!file&&format==='book';
- const src=file?file.url:'visuals/'+base+'-'+format+'.mp4';
+ const src=file?file.url:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online&&base==='rotation'?'?v=myhome-1':'');
  const version=revision;
  $('mp4').hidden=custom;
  if(!custom)$('mp4').href=src;
@@ -102,8 +102,8 @@ function updateNotes(){
  notes.replaceChildren();add.replaceChildren();msg.textContent='';
  let main='',sub='',warn='';
  if(autoVideo()){
-  main=mode==='association'?'12 վրկ  /  AAREA':'12 վրկ  AAREA   +   5 վրկ  Ամերիաբանկ';
-  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · Պատն ու բոլոր էկրանները։ '+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Ամերիաբանկի կադրը ստատիկ է։ Մյուս հոլովակները կավելացվեն ստանալուց հետո։');
+  main=mode==='association'?'12 վրկ  /  AAREA':'12 վրկ  AAREA   +   5 վրկ  Ամերիաբանկ + MyHome';
+  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · Պատն ու բոլոր էկրանները։ '+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'«Գլխավոր հովանավոր» կադրը ստատիկ է։ Մյուս հոլովակները կավելացվեն ստանալուց հետո։');
   if(mode==='rotation'){
    add.append(pick(ads.length?'Փոխել հոլովակները':'Կցել հովանավորների հոլովակները','video/mp4,video/webm,video/quicktime',setAds,true));
    if(ads.length){
@@ -112,7 +112,7 @@ function updateNotes(){
     sub='Նեթվորքինգի և փարթիի համար։ Հոլովակները ցուցադրվում են առանց ձայնի, ըստ ֆայլերի անվան հերթականության։';
     const option=el('label','filename'),check=el('input');check.type='checkbox';check.checked=replaceAmeria;
     check.onchange=()=>{replaceAmeria=check.checked;refresh()};
-    option.append(check,' Փոխարինել Ամերիաբանկի ստատիկ կադրը');
+    option.append(check,' Փոխարինել Ամերիաբանկի և MyHome-ի կադրը');
     add.append(button('Հեռացնել կցվածները',()=>{clearAds();refresh()}),option,el('span','filename',ads.map(a=>a.name).join('  →  ')));
     warn='Կցված հոլովակները գործարկվում են այս սարքում։ Նոր հերթագայությունը MP4 ֆայլով չի պահպանվում։';
    }
