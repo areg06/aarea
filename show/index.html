@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e303e">
 <title>AAREA — Դահլիճի էկրաններ</title>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="show.css">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="show.css?v=4">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
   <div class="row title"><h2 id="name"></h2><button id="edit" class="green">Խմբագրել</button></div>
   <div class="preview">
    <div class="row views"><div class="seg" id="format"><button data-f="landscape"><i></i>Հորիզոնական</button><button data-f="portrait"><i></i>Ուղղահայաց</button><button data-f="book"><i></i>Գիրք</button></div><span id="size"></span></div>
-   <div id="stage" tabindex="0" aria-label="Էկրանի դիտում"><canvas id="art"></canvas><video id="movie" muted playsinline preload="metadata" hidden></video></div>
+   <div id="stage" tabindex="0" aria-label="Էկրանի դիտում"><canvas id="art"></canvas><video id="movie" muted playsinline preload="metadata" hidden></video><img id="sponsor" hidden alt="Գլխավոր հովանավոր · Ամերիաբանկ և MyHome"></div>
    <div class="row actions">
     <div class="row"><button id="play" hidden>Դադար</button><button id="full">Ամբողջ էկրան</button></div>
     <div class="row"><button id="png" class="green">Ներբեռնել PNG ↓</button><a id="mp4" hidden download class="green">Ներբեռնել MP4 ↓</a></div>
@@ -50,5 +50,5 @@
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <input hidden id="import" type="file" accept=".json">
-<script src="data.js"></script><script src="brand.js"></script><script src="art.js"></script><script src="show.js?v=3"></script>
+<script src="data.js"></script><script src="brand.js"></script><script src="art.js"></script><script src="show.js?v=4"></script>
 </body></html>

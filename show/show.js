@@ -50,7 +50,12 @@ function go(index,scroll=false){
  displayList();refresh();
  if(scroll&&innerWidth<=830)$('phase').parentElement.scrollIntoView({block:'start'});
 }
-function updateMode(next){if(next!==mode){mode=next;refresh()}}
+function updateMode(next){
+ if(next===mode)return;
+ mode=next;
+ if(autoVideo())history.replaceState(null,'','#'+(mode==='sponsor'?(active().id==='party'?'party-sponsor':'main'):active().id));
+ refresh();
+}
 function clearAds(){
  ads.forEach(f=>URL.revokeObjectURL(f.url));ads=[];replaceAmeria=false;
 }
@@ -93,7 +98,7 @@ function runAd(index){
 }
 function showModes(){
  const bar=$('modes');bar.replaceChildren();
- const selections=autoVideo()?[['rotation','Հերթագայություն'],['association','Միայն AAREA']]:clips().length?[['card','Հիմնական կադր'],['file',active().kind==='video'?'Տեսաուղերձ':'Սահիկներ']]:[];
+ const selections=autoVideo()?[['rotation','Հերթագայություն'],['association','Միայն AAREA'],['sponsor','Գլխավոր հովանավոր']]:clips().length?[['card','Հիմնական կադր'],['file',active().kind==='video'?'Տեսաուղերձ':'Սահիկներ']]:[];
  bar.hidden=selections.length===0;
  selections.forEach(([m,t])=>{const b=button(t,()=>updateMode(m));b.setAttribute('aria-pressed',String(m===mode));bar.append(b)})
 }
@@ -101,7 +106,10 @@ function updateNotes(){
  const c=active(), notes=$('comment'),add=$('attachments'),msg=$('notice');
  notes.replaceChildren();add.replaceChildren();msg.textContent='';
  let main='',sub='',warn='';
- if(autoVideo()){
+ if(mode==='sponsor'){
+  main='Գլխավոր հովանավոր · Ամերիաբանկ + MyHome';
+  sub='Այս կադրը կմնա էկրանին մինչև հաջորդ ընտրությունը։ Շարքը վերսկսելու համար ընտրիր «Հերթագայություն»։';
+ }else if(autoVideo()){
   main=mode==='association'?'12 վրկ  /  AAREA':'12 վրկ  AAREA   +   5 վրկ  Ամերիաբանկ + MyHome';
   sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · Պատն ու բոլոր էկրանները։ '+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'«Գլխավոր հովանավոր» կադրը ստատիկ է։ Մյուս հոլովակները կավելացվեն ստանալուց հետո։');
   if(mode==='rotation'){
@@ -213,15 +221,29 @@ async function refresh(){
  const version=++revision,c=active(),loop=autoVideo(),isFilm=c.kind==='video'&&mode==='file';
  cancelAnimationFrame(raf);
  for(const v of [video,movie]){v.pause();v.removeAttribute('src');v.load()}
- $('name').textContent=displayName(c);
+ const still=loop&&mode==='sponsor';
+ $('name').textContent=still?'Ամերիաբանկ + MyHome':displayName(c);
  $('phase').textContent=(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
- $('mp4').hidden=!loop;$('png').hidden=loop||isFilm;$('play').hidden=!(loop||isFilm);
+ $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||isFilm);
  $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Նախնական չափ · ենթակա է ճշտման',portrait:'Մեկ ուղղահայաց էկրան',book:'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===format)));
  stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='book'?'4560 / 2400':format==='portrait'?'auto':'16 / 9';
- showModes();updateNotes();movie.hidden=!loop;art.hidden=loop;
+ showModes();updateNotes();movie.hidden=!loop||still;art.hidden=loop;
+ const sponsor=$('sponsor');
+ sponsor.hidden=!still;
+ if(still){
+  $('png').disabled=true;
+  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png';
+  try{
+   await sponsor.decode();
+   if(version===revision)$('png').disabled=false;
+  }catch{
+   if(version===revision)$('notice').textContent='Կադրը չի բացվում։ Ստուգիր Main Sponsor պանակը կամ կապը։';
+  }
+  return;
+ }
  if(loop){
   runAd(0);return;
  }
@@ -250,6 +272,7 @@ stage.onclick=()=>{if(document.fullscreenElement)toggle()};
 $('prev').onclick=()=>go(current-1);$('next').onclick=()=>go(current+1);
 $('format').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f&&f!==format){format=f;refresh()}};
 $('png').onclick=()=>{
+ if(mode==='sponsor'){download($('sponsor').src,'Ameriabank + MyHome '+FORMATS[format].join('x')+'.png');return}
  const name='AAREA-'+active().id+'-'+format+(mode==='file'?'-'+(slide+1):'')+'.png';
  art.toBlob(blob=>blob&&blobDownload(blob,name));
 };
@@ -332,7 +355,14 @@ $('import').onchange=async e=>{
  }catch{toast('Նախագիծը չի բացվում։ Ընտրիր այս ծրագրից պահպանված JSON ֆայլը։')}
 };
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
-const ready=Promise.all([document.fonts.load('650 40px Noto','Հայերեն'),document.fonts.load('bold 40px Space','AAREA')]).then(async()=>{
- const n=section(location.hash.slice(1));current=n<0?0:n;mode=autoVideo()?'rotation':'card';displayList();await refresh();
-});
-window.addEventListener('hashchange',()=>{const n=section(location.hash.slice(1));if(n>=0)go(n)});
+function openLinkedCue(){
+ const key=location.hash.slice(1);
+ const sponsor=key==='main'||key==='party-sponsor';
+ const n=section(sponsor?(key==='main'?'network':'party'):key);
+ current=n<0?0:n;slide=0;
+ if(key==='main')format='landscape';
+ mode=sponsor?'sponsor':autoVideo()?'rotation':'card';
+ displayList();return refresh();
+}
+const ready=Promise.all([document.fonts.load('650 40px Noto','Հայերեն'),document.fonts.load('bold 40px Space','AAREA')]).then(openLinkedCue);
+window.addEventListener('hashchange',openLinkedCue);
