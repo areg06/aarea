@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e303e">
+<title>AAREA — Դահլիճի էկրաններ</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="show.css">
+</head>
+<body>
+<header>
+ <div class="brand"><img src="aarea.svg" alt="Հայաստանի անշարժ գույքի գործակալությունների ասոցիացիա"><div><b>AAREA ՀԱՄԱԺՈՂՈՎ</b><small>Դվին Սթեյջ  /  22.12.2026</small></div></div>
+ <div class="row tools"><a href="../" id="back">← LED քարտեզ</a><button id="load">Բացել նախագիծ</button><button id="save">Պահել նախագիծ</button></div>
+</header>
+<main>
+ <aside>
+  <div class="list-title"><h1>Էկրանների ծրագիր</h1><span id="count"></span></div>
+  <nav aria-label="Ծրագրի հերթականություն" id="list"></nav>
+ </aside>
+ <section class="work">
+  <div class="row top"><span id="phase"></span><div class="row arrows"><button id="prev" title="Նախորդ" aria-label="Նախորդ">←</button><button id="next" title="Հաջորդ" aria-label="Հաջորդ">→</button></div></div>
+  <div class="row title"><h2 id="name"></h2><button id="edit" class="green">Խմբագրել</button></div>
+  <div class="preview">
+   <div class="row views"><div class="seg" id="format"><button data-f="landscape"><i></i>Հորիզոնական</button><button data-f="portrait"><i></i>Ուղղահայաց</button><button data-f="book"><i></i>Գիրք</button></div><span id="size"></span></div>
+   <div id="stage" tabindex="0" aria-label="Էկրանի դիտում"><canvas id="art"></canvas><video id="movie" muted playsinline preload="metadata" hidden></video></div>
+   <div class="row actions">
+    <div class="row"><button id="play" hidden>Դադար</button><button id="full">Ամբողջ էկրան</button></div>
+    <div class="row"><button id="png" class="green">Ներբեռնել PNG ↓</button><a id="mp4" hidden download class="green">Ներբեռնել MP4 ↓</a></div>
+   </div>
+  </div>
+  <section class="details">
+   <div id="modes" class="seg" hidden></div>
+   <div id="comment"></div><div id="attachments"></div>
+   <p id="notice" role="status"></p>
+  </section>
+  <details id="help"><summary>Ցուցադրման և պահպանման կարգը</summary>
+   <p>Ընտրիր ծրագրի կետն ու չափը։ Հորիզոնական 1920 × 1080-ը նախնական տարբերակ է։ Խաչատուրի հետ ճշտեք պատի վերջնական չափն ու էկրանների բաժանումը։ Ուղղահայաց ֆայլը մեկ էկրանի համար է։ Գրքի ֆայլը ներառում է երկու երեսը։</p>
+   <p>19։00–20։00 և փարթիի ընթացքում պատն ու էկրանները ցույց են տալիս նույն գովազդային հերթականությունը։ Բացման պահից անցեք համաժողովի նյութերին։ Օրհներգի ձայնը միացրեք առանձին։</p>
+   <p>Հովանավորների հոլովակները համարակալիր ըստ հերթականության և ընտրիր միասին։ Երբ ներառես նաև Ամերիաբանկի հոլովակը, նշիր «Փոխարինել Ամերիաբանկի ստատիկ կադրը»։ Նույն ընտրությունը գործում է նեթվորքինգի և փարթիի համար։</p>
+   <p>Սլաքներով փոխիր ծրագրի կետը կամ բացված սահիկը։ Ամբողջ էկրանով դիտելիս Enter-ով անցիր խոսնակի կադրից կցված նյութին և հետ։ Բացատը կանգնեցնում կամ շարունակում է տեսանյութը։ Esc-ը փակում է ամբողջ էկրանով դիտումը։ Այս էջն ինքնուրույն չի փոխում դահլիճի էկրանների ազդանշանը։</p>
+   <p>«Պահել նախագիծ» հրամանը ներբեռնում է տեքստերը, նկարներն ու ենթագրերը JSON ֆայլով։ Կցված տեսանյութերն ու սահիկները պահիր առանձին և նորից ընտրիր բացելիս։ Չպահված փոփոխությունները կկորչեն էջը թարմացնելիս։</p>
+  </details>
+  <div class="foot"><span id="spec"></span><a href="https://aarea.am/congress" rel="noopener" target="_blank">Օրակարգ ↗</a></div>
+ </section>
+</main>
+<dialog id="editor"><form id="form">
+ <div class="row editor-head"><h2 id="edtitle"></h2><button type="button" id="close" aria-label="Փակել">×</button></div>
+ <div class="fields" id="fields"></div>
+ <div class="row editor-bottom"><button id="reset" type="button">Սկզբնական տարբերակ</button><button class="green">Կիրառել</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<input hidden id="import" type="file" accept=".json">
+<script src="data.js"></script><script src="brand.js"></script><script src="art.js"></script><script src="show.js"></script>
+</body></html>
