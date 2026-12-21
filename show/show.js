@@ -5,6 +5,10 @@ const video=document.createElement('video');
 video.playsInline=true;video.preload='metadata';
 let format='landscape',mode='rotation',slide=0,photos=[],revision=0,raf=0,current=0,dirty=false,toastTimer;
 let ads=[],replaceRotation=false,adIndex=0;
+// Keep the L5–L7 output selected when switching between networking and party cues.
+let leftWall=false;
+const onWall=()=>format==='portrait' && leftWall;
+const logosOnly=()=>format==='landscape' || onWall();
 const chapters=[
   [
     "AAREA",
@@ -65,11 +69,13 @@ const chapters=[
 function chapterPicker(){
  const picker=el('select','chapters');
  picker.setAttribute('aria-label','Անցնել հովանավորի կադրին');
- picker.append(new Option('Անցնել հոլովակին…',''));
- for(const [name,sec,film] of chapters){
+ picker.append(new Option(logosOnly()?'Անցնել լոգոյին…':'Անցնել հոլովակին…',''));
+ const entries=logosOnly()?chapters.slice(1).map(([name],i)=>[name,(onWall()?0:12)+5*i,false]):chapters;
+ if(format==='landscape')entries.unshift(chapters[0]);
+ for(const [name,sec,film] of entries){
   const time=Math.round(sec);
   const stamp=[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':');
-  picker.append(new Option(stamp+'  ·  '+name+(!film&&sec?'  ·  լոգո':''),String(sec)));
+  picker.append(new Option(stamp+'  ·  '+name+(!logosOnly()&&!film&&sec?'  ·  լոգո':''),String(sec)));
  }
  picker.onchange=()=>{
   if(!picker.value)return;
@@ -142,17 +148,20 @@ function setAds(files){
 // Play local sponsor files in both advertising blocks. Keep the source aspect ratio on each book face.
 function runAd(index){
  cancelAnimationFrame(raf);adIndex=index;
- const custom=mode==='rotation'&&ads.length>0;
+ const custom=mode==='rotation'&&!logosOnly()&&ads.length>0;
  const base=custom&&replaceRotation?'association':mode;
- const file=ads[index-1];
+ const file=custom?ads[index-1]:null;
  const book=!!file&&format==='book';
- const src=file?file.url:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online ? (base==='rotation'?'?v=dec21-panels2':format==='landscape'?'?v=led2304-1':'') : '');
+ const wall=mode==='rotation'&&onWall();
+ const wallPath=EVENT.online?'../media/sponsors.mp4?v=logos-21c':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
+ const versionTag=base==='rotation'?(format==='landscape'?'?v=logos-21c':'?v=dec21-panels2'):format==='landscape'?'?v=led2304-1':'';
+ const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
  $('mp4').textContent=EVENT.online&&format==='book'&&mode==='rotation'?'MP4 · 1824 × 960 ↓':'Ներբեռնել MP4 ↓';
  if(!custom)$('mp4').href=src;
  movie.hidden=book;art.hidden=!book;
- if(file)movie.removeAttribute('poster');
+ if(file||wall)movie.removeAttribute('poster');
  else movie.poster='visuals/association-'+format+'.jpg'+(EVENT.online&&format==='landscape'?'?v=led2304-1':'');
  movie.loop=!custom;movie.muted=true;movie.src=src;
  movie.onended=custom?()=>{if(revision===version)runAd((index+1)%(ads.length+1))}:null;
@@ -176,6 +185,13 @@ function showModes(){
  const bar=$('modes');bar.replaceChildren();
  const selections=autoVideo()?[['rotation','Հերթագայություն'],['association','Միայն AAREA'],['sponsor','Գլխավոր հովանավոր']]:clips().length?[['card','Հիմնական կադր'],['file',active().kind==='video'?'Տեսաուղերձ':'Սահիկներ']]:[];
  bar.hidden=selections.length===0;
+ if(autoVideo()&&format==='portrait'){
+  for(const [value,label] of [[false,'L1–L4'],[true,'L5–L7 · Լոգոներ']]){
+   const b=button(label,()=>{leftWall=value;if(mode==='rotation')refresh();else updateMode('rotation')});
+   b.setAttribute('aria-pressed',String(mode==='rotation'&&leftWall===value));bar.append(b);
+  }
+  selections.shift();
+ }
  selections.forEach(([m,t])=>{const b=button(t,()=>updateMode(m));b.setAttribute('aria-pressed',String(m===mode));bar.append(b)})
 }
 function updateNotes(){
@@ -184,10 +200,14 @@ function updateNotes(){
  let main='',sub='',warn='';
  if(mode==='sponsor'){
   main='Գլխավոր հովանավոր · Ամերիաբանկ + MyHome';
-  sub='Այս կադրը կմնա էկրանին մինչև հաջորդ ընտրությունը։ Շարքը վերսկսելու համար ընտրիր «Հերթագայություն»։';
+  sub='Այս կադրը կմնա էկրանին մինչև հաջորդ ընտրությունը։ Շարքը վերսկսելու համար ընտրիր էկրանի համապատասխան կոճակը։';
+ }else if(autoVideo()&&mode==='rotation'&&logosOnly()){
+  main=onWall()?'L5–L7 · 10 լոգո · 50 վրկ':'Գլխավոր էկրան · AAREA և 10 լոգո · 1 ր 02 վրկ';
+  sub=(onWall()?'Ձախ պատի երեք էկրաններին ցուցադրվում է նույն շարքը։ ':'Սկզբում ցուցադրվում է AAREA-ի 12 վրկ անիմացիան։ ')+'Յուրաքանչյուր գործընկերոջ լոգոն ու կարգավիճակը մնում են 5 վրկ։';
+  add.append(chapterPicker());
  }else if(autoVideo()){
   main=mode==='association'?'12 վրկ  /  AAREA':'AAREA · 10 գործընկեր · 8 հոլովակ · 4 ր 47 վրկ';
-  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · Պատն ու բոլոր էկրանները։ '+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Յուրաքանչյուր լոգոն ցուցադրվում է 5 վրկ, ապա՝ գործընկերոջ հոլովակն առանց ձայնի, եթե այն կա։');
+  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · '+(mode==='association'?'':format==='book'?'B1–B2 · ':'L1–L4 · ')+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Յուրաքանչյուր լոգոն ցուցադրվում է 5 վրկ, ապա՝ գործընկերոջ հոլովակն առանց ձայնի, եթե այն կա։');
   if(mode==='rotation'){
    if(!replaceRotation)add.append(chapterPicker());
    if(EVENT.online && format==='book' && !replaceRotation)sub+=' Կայքում՝ 1824 × 960 դիտման տարբերակ։ Դահլիճում օգտագործեք տեղական 4560 × 2400 ֆայլը։';
@@ -311,7 +331,7 @@ async function refresh(){
  cancelAnimationFrame(raf);
  for(const v of [video,movie]){v.pause();v.removeAttribute('src');v.load()}
  const still=loop&&mode==='sponsor';
- $('name').textContent=still?'Ամերիաբանկ + MyHome':displayName(c);
+ $('name').textContent=loop&&mode==='rotation'&&onWall()?'L5–L7 · Գործընկերների լոգոներ':still?'Ամերիաբանկ + MyHome':displayName(c);
  $('phase').textContent=(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
