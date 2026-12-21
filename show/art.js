@@ -1,5 +1,5 @@
 'use strict';
-const FORMATS={landscape:[1920,1080],portrait:[1152,2048],book:[4560,2400]};
+const FORMATS={landscape:[2304,1152],portrait:[1152,2048],book:[4560,2400]};
 const BRAND=new Path2D(ASSOCIATION);
 const white='#fbfaf4',mint='#c1dfdd',gold='#f0cd8a';
 const buffer=new Map();
@@ -22,7 +22,7 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
   g.save();
   g.setTransform(B?2:1,0,0,B?2:1,0,0);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  const margin=L?108:72, usable=W-2*margin;
+  const margin=L?128:72, usable=W-2*margin;
   const fill=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
   function rule(x1,y1,x2,y2,color,w=2){g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
   function logo(x,y,w,color=white){
@@ -75,11 +75,11 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     }
   }
   function header(){
-    const sw=L?250:B?191:280, y=L?62:B?50:76;
+    const sw=L?270:B?191:280, y=L?64:B?50:76;
     logo(margin,y,sw);
     const x=W-margin;
-    tx('AAREA ՀԱՄԱԺՈՂՈՎ',x,y+sw*.055,usable-sw-30,sw*.22,L?37:B?29:38,680,white,'right',1);
-    tx('22.12.2026',x,y+sw*.28,usable-sw-30,sw*.16,L?28:B?24:30,520,mint,'right',1);
+    tx('AAREA ՀԱՄԱԺՈՂՈՎ',x,y+sw*.055,usable-sw-30,sw*.22,L?40:B?29:38,680,white,'right',1);
+    tx('22.12.2026',x,y+sw*.28,usable-sw-30,sw*.16,L?30:B?24:30,520,mint,'right',1);
     rule(margin,y+sw*.48+36,W-margin,y+sw*.48+36,'#91c0bf52');
   }
   function photo(im,who,x,y,w,h,r){
@@ -104,8 +104,8 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     const talk=item.kind==='talk';
     const tag=item.kind==='video'?'Տեսաուղերձ'+(item.topic?'   /   '+item.topic:''):talk?'Զեկուցում':'Ողջույնի խոսք';
     if(!who.name&&!item.topic){logo(W*.25,H*.5-W*.12,W*.50);return}
-    let x=margin,y=L?253:P?305:210,w=usable,bottom=H-(P?125:74);
-    if(im&&L){photo(im,who,margin+12,302,638,648,172);x=850;w=W-x-margin}
+    let x=margin,y=L?270:P?305:210,w=usable,bottom=H-(P?125:74);
+    if(im&&L){photo(im,who,margin+12,315,702,713,189);x=959;w=W-x-margin}
     else if(im){
       const pw=P?732:talk?330:438;
       photo(im,who,W/2-pw/2,y+20,pw,pw,P?175:94);
@@ -116,18 +116,18 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     const body=[];
     const row=(s,h,sz,wt,col,gap,lines=3)=>{if(s)body.push({block:measure(s,w,h,sz,wt,1.2,lines),col,gap})};
     const full=!!item.topic&&talk;
-    if(!full) row(tag,88,L?43:P?48:34,580,gold,L?40:26,2);
-    if(full) row(item.topic,room*.52,L?76:P?74:52,660,white,L?56:P?54:33,5);
-    row(who.name,room*(full?.27:.5),L?(full?66:94):P?(full?70:86):full?52:63,710,full?gold:white,P?26:19,2);
-    row(who.role,room*(full?.22:.31),L?43:P?44:33,510,mint,0,3);
+    if(!full) row(tag,88,L?46:P?48:34,580,gold,L?40:26,2);
+    if(full) row(item.topic,room*.52,L?82:P?74:52,660,white,L?56:P?54:33,5);
+    row(who.name,room*(full?.27:.5),L?(full?71:101):P?(full?70:86):full?52:63,710,full?gold:white,P?26:19,2);
+    row(who.role,room*(full?.22:.31),L?46:P?44:33,510,mint,0,3);
     let total=body.reduce((a,b)=>a+b.block.height+b.gap,0);
     y+=Math.max(0,(room-total)/2);
     for(const b of body){y=printBlock(b.block,at,y,b.col,align)+b.gap}
   }
   function panel(){
     const ppl=item.people.map((p,i)=>[p,i]).filter(([p])=>p.name);
-    if(!ppl.length){heading('Պանելային քննարկում',item.topic,L?260:P?365:208,L?710:P?1450:870,L?99:P?83:66);return}
-    const y=L?254:P?315:210;
+    if(!ppl.length){heading('Պանելային քննարկում',item.topic,L?278:P?365:208,L?758:P?1450:870,L?108:P?83:66);return}
+    const y=L?272:P?315:210;
     const subject=measure(item.topic,usable,L?200:P?362:176,L?70:P?66:49,660,1.18,4);
     const top=printBlock(subject,W/2,y,white,'center')+(P?62:43);
     let cols=P?Math.min(2,ppl.length):B&&ppl.length>3?3:Math.min(ppl.length,6);
@@ -136,7 +136,7 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
       const row=Math.floor(idx/cols),col=idx%cols;
       const cx=W/2+(col-(Math.min(cols,ppl.length-row*cols)-1)/2)*box;
       let at=top+band*row;
-      const d=Math.min(box*.72,band*.48,L?318:P?356:239);
+      const d=Math.min(box*.72,band*.48,L?342:P?356:239);
       if(photos[i])photo(photos[i],who,cx-d/2,at+10,d,d,d*.24);
       else{
         g.beginPath();g.arc(cx,at+10+d/2,d*.46,0,2*Math.PI);g.fillStyle='#276071';g.fill();
@@ -147,18 +147,18 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
       const textW=box*.93, space=band-d-48;
       const tag=i===0?'Վարող':'Մասնակից';
       at=tx(tag,cx,at,textW,space*.2,Math.min(space*.135,P?33:28),580,gold,'center',1)+8;
-      at=tx(who.name,cx,at,textW,space*.39,L?45:P?46:32,700,white,'center',2)+9;
-      tx(who.role,cx,at,textW,space*.35,L?31:P?33:25,520,mint,'center',3);
+      at=tx(who.name,cx,at,textW,space*.39,L?48:P?46:32,700,white,'center',2)+9;
+      tx(who.role,cx,at,textW,space*.35,L?33:P?33:25,520,mint,'center',3);
     });
   }
   function frame(){
     const who=item.people?.[0];
-    const w=usable, sh=Math.min(w*9/16,L?705:B?610:930);
-    const y=L?247:B?222:495;
+    const w=usable, sh=Math.min(w*9/16,L?770:B?610:930);
+    const y=L?265:B?222:495;
     const sw=source.videoWidth||source.naturalWidth,hh=source.videoHeight||source.naturalHeight;
     if(!sw||!hh)return;
     const vertical=hh>sw*1.1;
-    const fh=vertical?(L?685:P?1310:714):sh, fy=vertical?(P?315:L?245:208):y;
+    const fh=vertical?(L?750:P?1310:714):sh, fy=vertical?(P?315:L?265:208):y;
     const scale=Math.min(w/sw,fh/hh);
     const iw=sw*scale,ih=hh*scale;
     fill((W-iw)/2-2,fy+(fh-ih)/2-2,iw+4,ih+4,'#c5dcd5');
@@ -186,7 +186,7 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     background();header();
     if(source)frame();
     else if(item.kind==='panel')panel();
-    else if(item.kind==='title')heading('AAREA',item.topic,L?235:P?360:215,L?706:P?1400:833,L?103:P?86:73);
+    else if(item.kind==='title')heading('AAREA',item.topic,L?251:P?360:215,L?755:P?1400:833,L?110:P?86:73);
     else speaker();
   }
   g.restore();

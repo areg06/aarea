@@ -71,13 +71,13 @@ function runAd(index){
  const base=custom&&replaceAmeria?'association':mode;
  const file=ads[index-1];
  const book=!!file&&format==='book';
- const src=file?file.url:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online&&base==='rotation'?'?v=myhome-1':'');
+ const src=file?file.url:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online ? (format==='landscape'?'?v=led2304-1':base==='rotation'?'?v=myhome-1':'') : '');
  const version=revision;
  $('mp4').hidden=custom;
  if(!custom)$('mp4').href=src;
  movie.hidden=book;art.hidden=!book;
  if(file)movie.removeAttribute('poster');
- else movie.poster='visuals/association-'+format+'.jpg';
+ else movie.poster='visuals/association-'+format+'.jpg'+(EVENT.online&&format==='landscape'?'?v=led2304-1':'');
  movie.loop=!custom;movie.muted=true;movie.src=src;
  movie.onended=custom?()=>{if(revision===version)runAd((index+1)%(ads.length+1))}:null;
  if(book){
@@ -227,9 +227,9 @@ async function refresh(){
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
  $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||isFilm);
- $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Նախնական չափ · ենթակա է ճշտման',portrait:'Մեկ ուղղահայաց էկրան',book:'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
+ $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Գլխավոր LED էկրան',portrait:'Մեկ ուղղահայաց էկրան',book:'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===format)));
- stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='book'?'4560 / 2400':format==='portrait'?'auto':'16 / 9';
+ stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='portrait'?'auto':FORMATS[format].join(' / ');
  showModes();updateNotes();movie.hidden=!loop||still;art.hidden=loop;
  const sponsor=$('sponsor');
  sponsor.hidden=!still;
