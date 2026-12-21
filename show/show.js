@@ -86,7 +86,14 @@ function chapterPicker(){
  };
  return picker;
 }
-const active=()=>project[current], clips=()=>sourceFiles.get(active().id)||[];
+const active=()=>project[current];
+const materials=id=>sourceFiles.get(id)||BUNDLED_DECKS[id]||[];
+const clips=()=>materials(active().id);
+function preloadNext(){
+ if(active().kind!=='talk'||!clips().length)return;
+ const next=clips()[mode==='file'?slide+1:0];
+ if(next)asset(next.url);
+}
 const hasPhoto=p=>p.photo && (Object.hasOwn(PORTRAITS,p.photo)||/^data:image\/(?:png|jpeg|webp);base64,/.test(p.photo));
 const displayName=c=>(c.kind!=='panel'&&c.people?.[0]?.name)||c.label;
 const section=id=>project.findIndex(c=>c.id===id);
@@ -118,6 +125,7 @@ function displayList(){
    const b=button('',()=>go(n,true));b.className='cue';b.dataset.id=c.id;
    b.append(el('span','',c.group===6?'+':String(n+1).padStart(2,'0')),displayName(c));
    if(c.kind==='video')b.append(el('em','','VIDEO'));
+   if(c.kind==='talk'&&materials(c.id).length)b.append(el('em','',materials(c.id).length+' սահիկ'));
    if(c.kind==='panel' && !c.people.some(p=>p.name))b.append(el('em','','Կազմ'));
    if(c.id==='ameria'&&!c.people[0].name)b.append(el('em','','Լրացնել'));
    b.setAttribute('aria-current',String(n===current));box.append(b);
@@ -153,8 +161,8 @@ function runAd(index){
  const file=custom?ads[index-1]:null;
  const book=!!file&&format==='book';
  const wall=mode==='rotation'&&onWall();
- const wallPath=EVENT.online?'../media/sponsors.mp4?v=logos-21c':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
- const versionTag=base==='rotation'?(format==='landscape'?'?v=logos-21c':'?v=dec21-panels2'):format==='landscape'?'?v=led2304-1':'';
+ const wallPath=EVENT.online?'../media/sponsors.mp4?v=dec22-logos-slides1':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
+ const versionTag=base==='rotation'?'?v=dec22-logos-slides1':format==='landscape'?'?v=led2304-1':'';
  const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
@@ -232,7 +240,7 @@ function updateNotes(){
  }else if(c.kind==='talk'){
   main=c.topic||'Լրացվում է հաստատումից հետո';
   sub=c.people[0].role||'Անունը, պաշտոնը և թեման լրացրու «Խմբագրել» բաժնում։';
-  if(c.id==='arsen'&&!clips().length)warn='Շնորհանդեսը հաստատված է։ Սահիկները դեռ կցված չեն։';
+  if(clips().length)sub+=' · '+clips().length+' սահիկ։ Սլաքներով փոխիր սահիկը, Enter-ով՝ վերադարձրու խոսնակի կադրը լիաէկրան ռեժիմում։';
   if(c.id==='ameria')warn='Ելույթի հերթը դեռ որոշված չէ։';
  }else if(c.kind==='panel'){
   main=c.topic;
@@ -251,7 +259,7 @@ function updateNotes(){
   }));
   if(c.captions?.length)add.append(button('Հեռացնել ենթագրերը ('+c.captions.length+')',()=>{c.captions=[];dirty=true;updateNotes();if(mode==='file')paintVideo()}));
  }else if(c.kind==='talk'){
-  add.append(pick('Կցել սահիկներ · PNG / JPG','image/png,image/jpeg,image/webp',f=>setClips(c,f),true));
+  add.append(pick(clips().length?'Փոխել սահիկները':'Կցել սահիկներ · PNG / JPG','image/png,image/jpeg,image/webp',f=>setClips(c,f),true));
  }
  if(clips().length){
   if(mode==='file'&&c.kind==='talk'){
@@ -262,7 +270,8 @@ function updateNotes(){
   if(mode==='file'&&c.kind==='video'){
     add.append(button('Սկզբից',()=>{video.currentTime=0;video.play().catch(()=>{})}));
   }
-  add.append(el('span','filename',clips()[slide].name),button('Անջատել',()=>{release(c.id);mode='card';slide=0;refresh()}))
+  add.append(el('span','filename',clips()[slide].name));
+  if(sourceFiles.has(c.id))add.append(button(BUNDLED_DECKS[c.id]?'Վերականգնել սկզբնական սահիկները':'Անջատել',()=>{release(c.id);mode='card';slide=0;displayList();refresh()}));
  }
  if(c.kind==='panel'){
   const links=el('details','credits');
@@ -282,7 +291,7 @@ function release(id){
 function setClips(c,files){
  if(active()!==c)return;
  release(c.id);sourceFiles.set(c.id,files.sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(f=>({name:f.name,url:URL.createObjectURL(f)})));
- slide=0;mode='file';refresh();
+ slide=0;mode='file';displayList();refresh();
 }
 function parseCaptions(s){
  function seconds(t){return t.replace(',','.').split(':').reduce((a,v)=>60*a+Number(v),0)}
@@ -365,7 +374,7 @@ async function refresh(){
    src=await asset(clips()[slide].url);if(version!==revision)return;
    if(!src)$('notice').textContent='Նկարը չի բացվում։ Կցիր այլ սահիկ։'
  }
- drawFrame(art,format,c,photos,src);
+ drawFrame(art,format,c,photos,src);preloadNext();
  if(isFilm){video.src=clips()[0].url;video.load();control()}
  $('png').disabled=false;
 }

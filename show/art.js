@@ -180,6 +180,17 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     const y=L?265:B?222:495;
     const sw=source.videoWidth||source.naturalWidth,hh=source.videoHeight||source.naturalHeight;
     if(!sw||!hh)return;
+    if(item.kind==='talk' && sw>=hh && L){
+      const scale=Math.min(W/sw,H/hh), iw=Math.round(sw*scale),ih=Math.round(hh*scale);
+      const x=(W-iw)/2,y=(H-ih)/2;
+      background();
+      for(const k of [16,27,38,49]){
+        rule(x-k,0,x-k,H,'#9dcac94a',2);
+        rule(W-x+k,0,W-x+k,H,'#9dcac94a',2);
+      }
+      g.drawImage(source,x,y,iw,ih);
+      return;
+    }
     const vertical=hh>sw*1.1;
     const fh=vertical?(L?750:P?1310:714):sh, fy=vertical?(P?315:L?265:208):y;
     const scale=Math.min(w/sw,fh/hh);
