@@ -125,30 +125,53 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     for(const b of body){y=printBlock(b.block,at,y,b.col,align)+b.gap}
   }
   function panel(){
-    const ppl=item.people.map((p,i)=>[p,i]).filter(([p])=>p.name);
-    if(!ppl.length){heading('Պանելային քննարկում',item.topic,L?278:P?365:208,L?758:P?1450:870,L?108:P?83:66);return}
-    const y=L?272:P?315:210;
-    const subject=measure(item.topic,usable,L?200:P?362:176,L?70:P?66:49,660,1.18,4);
-    const top=printBlock(subject,W/2,y,white,'center')+(P?62:43);
-    let cols=P?Math.min(2,ppl.length):B&&ppl.length>3?3:Math.min(ppl.length,6);
-    const rows=Math.ceil(ppl.length/cols), box=usable/cols, band=(H-top-(P?90:43))/rows;
-    ppl.forEach(([who,i],idx)=>{
+    // The editor reserves slot 0 for the moderator. Draw that card at the end.
+    const people=item.people.map((p,i)=>[p,i]).filter(([p])=>p.name);
+    if(!people.length){heading('Պանելային քննարկում',item.topic,L?278:P?365:208,L?758:P?1450:870,L?108:P?83:66);return}
+    if(people[0][1]===0)people.push(people.shift());
+    const y=L?264:P?292:200;
+    const subject=measure(item.topic,usable,L?194:P?336:158,L?69:P?62:47,660,1.19,4);
+    const top=printBlock(subject,W/2,y,white,'center')+(L?66:P?58:44);
+    const cols=Math.min(people.length,P?2:B?3:6), rows=Math.ceil(people.length/cols);
+    const box=usable/cols, band=(H-top-(L?36:P?38:15))/rows;
+    const d=Math.floor(Math.min(box*.8,band*(L ? .54 : P ? .475 : .46),L?344:P?362:241));
+    const nameH=L?117:P?95:64, nameSize=L?45:P?39:27;
+    const first=top+d+(L?57:P?32:26);
+    const textW=box*.92;
+    const nameFont=Math.min(...people.map(([who])=>measure(who.name,textW,nameH,nameSize,710,1.17,2).fs));
+    const names=people.map(([who])=>measure(who.name,textW,nameH,nameFont,710,1.17,2));
+    const titleY=names.map((name,i)=>first+(L?2*nameFont*1.17:name.height)+(L?15:P?12:9)+(!L&&people[i][1]===0?(P?12:9):0));
+    const titleH=titleY.map(y=>band-(y-top)-(L?20:P?37:30));
+    const roleFont=Math.min(...people.map(([who],i)=>measure(who.role,textW,titleH[i],L?32:P?30:23,530,1.22,5).fs));
+    people.forEach(([who,i],idx)=>{
       const row=Math.floor(idx/cols),col=idx%cols;
-      const cx=W/2+(col-(Math.min(cols,ppl.length-row*cols)-1)/2)*box;
-      let at=top+band*row;
-      const d=Math.min(box*.72,band*.48,L?342:P?356:239);
-      if(photos[i])photo(photos[i],who,cx-d/2,at+10,d,d,d*.24);
+      const cx=W/2+(col-(Math.min(cols,people.length-row*cols)-1)/2)*box;
+      const at=top+row*band;
+      if(photos[i])photo(photos[i],who,cx-d/2,at,d,d,d*.24);
       else{
-        g.beginPath();g.arc(cx,at+10+d/2,d*.46,0,2*Math.PI);g.fillStyle='#276071';g.fill();
+        g.save();
+        const x=cx-d/2;
+        g.beginPath();g.roundRect(x-12,at-12,d+24,d+24,[d*.24+12,16,d*.24+12,16]);
+        g.strokeStyle=gold;g.lineWidth=2.4;g.stroke();
+        g.beginPath();g.roundRect(x,at,d,d,[d*.24,4,d*.24,4]);g.clip();
+        const gradient=g.createLinearGradient(x,at,x+d,at+d);
+        gradient.addColorStop(0,'#286879');gradient.addColorStop(1,'#133948');
+        fill(x,at,d,d,gradient);
+        for(let k=0;k<6;k++){
+          g.beginPath();g.arc(x+d,at+d,d*(.39+k*.07),Math.PI,Math.PI*1.5);g.lineWidth=1.4;g.strokeStyle='#bee3e23d';g.stroke();
+        }
         const letters=who.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('');
-        tx(letters,cx,at+10+d*.28,d*.74,d*.55,d*.34,640,mint,'center',1);
+        tx(letters,cx,at+d*.29,d*.84,d*.49,d*.34,630,white,'center',1);
+        g.restore();
       }
-      at+=d+31;
-      const textW=box*.93, space=band-d-48;
-      const tag=i===0?'Վարող':'Մասնակից';
-      at=tx(tag,cx,at,textW,space*.2,Math.min(space*.135,P?33:28),580,gold,'center',1)+8;
-      at=tx(who.name,cx,at,textW,space*.39,L?48:P?46:32,700,white,'center',2)+9;
-      tx(who.role,cx,at,textW,space*.35,L?33:P?33:25,520,mint,'center',3);
+      if(i===0){
+        const w=L?176:P?166:116,h=L?52:P?48:35;
+        g.beginPath();g.roundRect(cx-w/2,at+d+6-h/2,w,h,h/2);g.fillStyle=gold;g.fill();
+        tx('ՎԱՐՈՂ',cx,at+d+6-h*.34,w*.83,h*.74,h*.55,720,'#102f3b','center',1);
+      }
+      const name=names[idx];
+      printBlock(name,cx,first+row*band+(L?(2*nameFont*1.17-name.height)/2:i===0?(P?12:9):0),white,'center');
+      printBlock(measure(who.role,textW,titleH[idx],roleFont,530,1.22,5),cx,titleY[idx]+row*band,mint,'center');
     });
   }
   function frame(){

@@ -180,27 +180,39 @@ const EVENT = {
       "topic": "Պետություն-մասնավոր փոխգործակցություն․ շուկան՝ նոր կարգավորումների համատեքստում",
       "people": [
         {
-          "name": "",
-          "role": "",
-          "photo": "",
+          "name": "Գարեգին Խումարյան",
+          "role": "AAREA տնօրեն",
+          "photo": "garegin",
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
-          "photo": "",
+          "name": "Բաբկեն Թունյան",
+          "role": "ՀՀ ԱԺ տնտեսական հարցերի մշտական հանձնաժողովի նախագահ",
+          "photo": "babken",
+          "focus": 0.54
+        },
+        {
+          "name": "Սուրեն Թովմասյան",
+          "role": "ՀՀ կադաստրի կոմիտեի նախագահ",
+          "photo": "suren",
+          "focus": 0.72
+        },
+        {
+          "name": "Գուրգեն Գրիգորյան",
+          "role": "Կառուցապատողների հայկական ասոցիացիայի նախագահ",
+          "photo": "gurgen",
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
-          "photo": "",
+          "name": "Անդրանիկ Հարությունով",
+          "role": "AAREA խորհրդի անդամ · Silver REA-ի հիմնադիր",
+          "photo": "andranik",
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
-          "photo": "",
+          "name": "Արսեն Ավետիսյան",
+          "role": "AAREA խորհրդի անդամ · Red Invest Group-ի տնօրեն",
+          "photo": "arsen",
           "focus": 0.3
         }
       ]
@@ -219,21 +231,33 @@ const EVENT = {
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
+          "name": "Գոհար Հակոբյան",
+          "role": "Դեմար Ռիելթիի տնօրեն",
           "photo": "",
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
+          "name": "Վահրամ Գևորգյան",
+          "role": "Ամերիաբանկի երկարաժամկետ բանկինգի թրայբի ղեկավար",
+          "photo": "vahram",
+          "focus": 0.1
+        },
+        {
+          "name": "Կիմա Վաղարշակյան",
+          "role": "Դոմար Գրուպի բիզնեսի զարգացման տնօրեն",
           "photo": "",
           "focus": 0.3
         },
         {
-          "name": "",
-          "role": "",
-          "photo": "",
+          "name": "Համլետ Խնկոյան",
+          "role": "Տուն Էքսպոյի համահիմնադիր",
+          "photo": "hamlet",
+          "focus": 0.3
+        },
+        {
+          "name": "Ռուստամ Գրիգորյան",
+          "role": "Կալիբրիի հիմնադիր",
+          "photo": "rustam",
           "focus": 0.3
         }
       ]
@@ -270,5 +294,10 @@ const CREDITS = {
   "meri": "https://www.merimovs.ru/ru/about",
   "andranik": "https://aarea.am/board",
   "ara": "https://aarea.am/board",
-  "mnatsakanyan": "https://aarea.am/board"
+  "mnatsakanyan": "https://aarea.am/board",
+  "garegin": "https://shamshyan.com/hy/article/2026/11/02/1315928",
+  "gurgen": "https://employers.am/am/about-us/ruea-board-am",
+  "rustam": "https://www.calibri.am/am/about",
+  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2",
+  "hamlet": "https://mantashyants.org/hy/members/about"
 };
