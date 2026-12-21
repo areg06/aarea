@@ -233,8 +233,8 @@ const EVENT = {
         {
           "name": "Գոհար Հակոբյան",
           "role": "Դեմար Ռիելթիի տնօրեն",
-          "photo": "",
-          "focus": 0.3
+          "photo": "gohar",
+          "focus": 0.61
         },
         {
           "name": "Վահրամ Գևորգյան",
@@ -245,14 +245,14 @@ const EVENT = {
         {
           "name": "Կիմա Վաղարշակյան",
           "role": "Դոմար Գրուպի բիզնեսի զարգացման տնօրեն",
-          "photo": "",
-          "focus": 0.3
+          "photo": "kima",
+          "focus": 0.46
         },
         {
           "name": "Համլետ Խնկոյան",
           "role": "Տուն Էքսպոյի համահիմնադիր",
           "photo": "hamlet",
-          "focus": 0.3
+          "focus": 0.035
         },
         {
           "name": "Ռուստամ Գրիգորյան",
@@ -298,6 +298,5 @@ const CREDITS = {
   "garegin": "https://shamshyan.com/hy/article/2026/11/02/1315928",
   "gurgen": "https://employers.am/am/about-us/ruea-board-am",
   "rustam": "https://www.calibri.am/am/about",
-  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2",
-  "hamlet": "https://mantashyants.org/hy/members/about"
+  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2"
 };
