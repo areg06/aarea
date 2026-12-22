@@ -284,7 +284,7 @@ function updateNotes(){
  }
  if(c.kind==='talk'&&BUNDLED_DECKS[c.id]&&!sourceFiles.has(c.id)){
   const pdf=el('a','filename','Բացել ներկայացումը · PDF ↗');
-  pdf.href='decks/'+c.id+'.pdf';pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
+  pdf.href='decks/'+c.id+'.pdf'+(c.id==='arayik'?'?v=cue08card':'');pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
  }
  if(c.kind==='panel'){
   const links=el('details','credits');
