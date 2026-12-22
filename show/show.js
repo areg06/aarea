@@ -46,7 +46,7 @@ const chapters=[
     true
   ],
   [
-    "Red Invest Group",
+    "RED Invest Group",
     215.4,
     false
   ],
@@ -89,6 +89,25 @@ function chapterPicker(){
 const active=()=>project[current];
 const materials=id=>sourceFiles.get(id)||BUNDLED_DECKS[id]||[];
 const clips=()=>materials(active().id);
+// The speaker card is rendered from the live cue. Keep it out of the source deck.
+const pageCount=c=>c.kind==='talk'&&materials(c.id).length ? 1+materials(c.id).length : 0;
+const pageNumber=()=>mode==='file'?slide+2:1;
+function showPage(page){
+ const total=pageCount(active());
+ if(page<1||page>total||page===pageNumber())return;
+ mode=page===1?'card':'file';
+ slide=Math.max(0,page-2);
+ refresh();
+}
+function showPager(){
+ const total=pageCount(active());
+ $('pages').hidden=!total;
+ if(!total)return;
+ const page=pageNumber();
+ $('pageLabel').textContent='Էջ '+page+' / '+total;
+ $('prevPage').disabled=page===1;
+ $('nextPage').disabled=page===total;
+}
 function preloadNext(){
  if(active().kind!=='talk'||!clips().length)return;
  const next=clips()[mode==='file'?slide+1:0];
@@ -125,7 +144,7 @@ function displayList(){
    const b=button('',()=>go(n,true));b.className='cue';b.dataset.id=c.id;
    b.append(el('span','',c.group===6?'+':String(n+1).padStart(2,'0')),displayName(c));
    if(c.kind==='video')b.append(el('em','','VIDEO'));
-   if(c.kind==='talk'&&materials(c.id).length)b.append(el('em','',materials(c.id).length+' սահիկ'));
+   if(pageCount(c))b.append(el('em','',pageCount(c)+' էջ'));
    if(c.kind==='panel' && !c.people.some(p=>p.name))b.append(el('em','','Կազմ'));
    if(c.id==='ameria'&&!c.people[0].name)b.append(el('em','','Լրացնել'));
    b.setAttribute('aria-current',String(n===current));box.append(b);
@@ -191,7 +210,8 @@ function runAd(index){
 }
 function showModes(){
  const bar=$('modes');bar.replaceChildren();
- const selections=autoVideo()?[['rotation','Հերթագայություն'],['association','Միայն AAREA'],['sponsor','Գլխավոր հովանավոր']]:clips().length?[['card','Հիմնական կադր'],['file',active().kind==='video'?'Տեսաուղերձ':'Սահիկներ']]:[];
+ showPager();
+ const selections=autoVideo()?[['rotation','Հերթագայություն'],['association','Միայն AAREA'],['sponsor','Գլխավոր հովանավոր']]:clips().length?[['card','Խոսնակի կադր'],['file',active().kind==='video'?'Տեսաուղերձ':'Սահիկներ']]:[];
  bar.hidden=selections.length===0;
  if(autoVideo()&&format==='portrait'){
   for(const [value,label] of [[false,'L1–L4'],[true,'L5–L7 · Լոգոներ']]){
@@ -240,7 +260,7 @@ function updateNotes(){
  }else if(c.kind==='talk'){
   main=c.topic||'Լրացվում է հաստատումից հետո';
   sub=c.people[0].role||'Անունը, պաշտոնը և թեման լրացրու «Խմբագրել» բաժնում։';
-  if(clips().length)sub+=' · '+clips().length+' սահիկ։ Սլաքներով փոխիր սահիկը, Enter-ով՝ վերադարձրու խոսնակի կադրը լիաէկրան ռեժիմում։';
+  if(pageCount(c))sub+=' · Առաջին էջում խոսնակի կադրն է։ Էջերը փոխիր ← / → կամ Page Up / Page Down ստեղներով։ Հաջորդ ելույթին անցիր Shift + → համադրությամբ։';
   if(c.id==='ameria')warn='Ելույթի հերթը դեռ որոշված չէ։';
  }else if(c.kind==='panel'){
   main=c.topic;
@@ -262,15 +282,10 @@ function updateNotes(){
   add.append(pick(clips().length?'Փոխել սահիկները':'Կցել սահիկներ · PNG / JPG','image/png,image/jpeg,image/webp',f=>setClips(c,f),true));
  }
  if(clips().length){
-  if(mode==='file'&&c.kind==='talk'){
-   const l=button('←',()=>shift(-1)),r=button('→',()=>shift(1));
-   l.disabled=slide<=0;r.disabled=slide>=clips().length-1;
-   add.append(l,el('span','',String(slide+1)+' / '+clips().length),r)
-  }
   if(mode==='file'&&c.kind==='video'){
     add.append(button('Սկզբից',()=>{video.currentTime=0;video.play().catch(()=>{})}));
   }
-  add.append(el('span','filename',clips()[slide].name));
+  if(c.kind!=='talk'||mode==='file')add.append(el('span','filename',clips()[slide].name));
   if(sourceFiles.has(c.id))add.append(button(BUNDLED_DECKS[c.id]?'Վերականգնել սկզբնական սահիկները':'Անջատել',()=>{release(c.id);mode='card';slide=0;displayList();refresh()}));
  }
  if(c.kind==='panel'){
@@ -291,7 +306,7 @@ function release(id){
 function setClips(c,files){
  if(active()!==c)return;
  release(c.id);sourceFiles.set(c.id,files.sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(f=>({name:f.name,url:URL.createObjectURL(f)})));
- slide=0;mode='file';displayList();refresh();
+ slide=0;mode=c.kind==='talk'?'card':'file';displayList();refresh();
 }
 function parseCaptions(s){
  function seconds(t){return t.replace(',','.').split(':').reduce((a,v)=>60*a+Number(v),0)}
@@ -378,26 +393,29 @@ async function refresh(){
  if(isFilm){video.src=clips()[0].url;video.load();control()}
  $('png').disabled=false;
 }
-function shift(d){
- if(mode==='file'&&active().kind==='talk'){
-  const n=slide+d;if(n>=0&&n<clips().length){slide=n;refresh()}return
- }
+function shift(d,skipPages=false){
+ if(!skipPages&&pageCount(active()))return showPage(pageNumber()+d);
  if(current+d>=0&&current+d<project.length&&project[current+d].group!==6)go(current+d);
 }
 $('play').onclick=toggle;
 $('full').onclick=async()=>{try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen()}catch{toast('Լիաէկրան ռեժիմն այս դիտարկիչում հասանելի չէ։')}};
 stage.onclick=()=>{if(document.fullscreenElement)toggle()};
-$('prev').onclick=()=>go(current-1);$('next').onclick=()=>go(current+1);
+$('prev').onclick=()=>shift(-1,true);$('next').onclick=()=>shift(1,true);
+$('prevPage').onclick=()=>shift(-1);$('nextPage').onclick=()=>shift(1);
 $('format').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f&&f!==format){format=f;refresh()}};
 $('png').onclick=()=>{
  if(mode==='sponsor'){download($('sponsor').src,'Ameriabank + MyHome '+FORMATS[format].join('x')+'.png');return}
- const name='AAREA-'+active().id+'-'+format+(mode==='file'?'-'+(slide+1):'')+'.png';
+ const suffix=pageCount(active())?'-'+String(pageNumber()).padStart(2,'0'):'';
+ const name='AAREA-'+active().id+'-'+format+suffix+'.png';
  art.toBlob(blob=>blob&&blobDownload(blob,name));
 };
 document.addEventListener('keydown',e=>{
- if(e.target.closest('select')||editor.open||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(e.target.closest('select,input,textarea,[contenteditable=true]')||editor.open||e.metaKey||e.altKey||e.ctrlKey)return;
  if(e.key==='Enter'&&document.fullscreenElement&&clips().length){e.preventDefault();updateMode(mode==='file'?'card':'file');return}
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();shift(e.key==='ArrowRight'?1:-1)}
+ if(['ArrowRight','ArrowLeft','PageDown','PageUp'].includes(e.key)){
+  e.preventDefault();
+  shift(e.key==='ArrowRight'||e.key==='PageDown'?1:-1,e.shiftKey);
+ }
  if(e.code==='Space'&&(document.fullscreenElement||!e.target.closest('button,a,input'))){e.preventDefault();toggle()}
 });
 let draft;

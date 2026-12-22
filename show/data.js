@@ -143,7 +143,7 @@ const EVENT = {
       "people": [
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "AAREA Խորհրդի անդամ · Տնօրեն – Red Invest Group",
+          "role": "AAREA Խորհրդի անդամ · Տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -211,7 +211,7 @@ const EVENT = {
         },
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "AAREA խորհրդի անդամ · Red Invest Group-ի տնօրեն",
+          "role": "AAREA խորհրդի անդամ · RED Invest Group-ի տնօրեն",
           "photo": "arsen",
           "focus": 0.3
         }

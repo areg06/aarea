@@ -18,13 +18,18 @@
   <nav aria-label="Ծրագրի հերթականություն" id="list"></nav>
  </aside>
  <section class="work">
-  <div class="row top"><span id="phase"></span><div class="row arrows"><button id="prev" title="Նախորդ" aria-label="Նախորդ">←</button><button id="next" title="Հաջորդ" aria-label="Հաջորդ">→</button></div></div>
+  <div class="row top"><span id="phase"></span><div class="row arrows"><button id="prev" title="Նախորդ կետ · Shift + ←" aria-label="Նախորդ կետ" aria-keyshortcuts="Shift+ArrowLeft">←</button><button id="next" title="Հաջորդ կետ · Shift + →" aria-label="Հաջորդ կետ" aria-keyshortcuts="Shift+ArrowRight">→</button></div></div>
   <div class="row title"><h2 id="name"></h2><button id="edit" class="green">Խմբագրել</button></div>
   <div class="preview">
    <div class="row views"><div class="seg" id="format"><button data-f="landscape"><i></i>Հորիզոնական</button><button data-f="portrait"><i></i>Ուղղահայաց</button><button data-f="book"><i></i>Գիրք</button></div><span id="size"></span></div>
    <div id="stage" tabindex="0" aria-label="Էկրանի դիտում"><canvas id="art"></canvas><video id="movie" muted playsinline preload="metadata" hidden></video><img id="sponsor" hidden alt="Գլխավոր հովանավոր · Ամերիաբանկ և MyHome"></div>
    <div class="row actions">
     <div class="row"><button id="play" hidden>Դադար</button><button id="full">Ամբողջ էկրան</button></div>
+    <div class="row" id="pages" role="group" aria-label="Ելույթի էջեր" hidden>
+     <button id="prevPage" aria-label="Նախորդ էջ" title="Նախորդ էջ · ← կամ Page Up" aria-keyshortcuts="ArrowLeft PageUp">←</button>
+     <strong id="pageLabel" aria-live="polite" aria-atomic="true"></strong>
+     <button id="nextPage" aria-label="Հաջորդ էջ" title="Հաջորդ էջ · → կամ Page Down" aria-keyshortcuts="ArrowRight PageDown">→</button>
+    </div>
     <div class="row"><button id="png" class="green">Ներբեռնել PNG ↓</button><a id="mp4" hidden download class="green">Ներբեռնել MP4 ↓</a></div>
    </div>
   </div>
@@ -37,7 +42,8 @@
    <p>Ընտրիր ծրագրի կետն ու չափը։ Գլխավոր LED էկրանի համար ընտրիր «Հորիզոնական»՝ 2304 × 1152 px (2։1)։ Ուղղահայաց ֆայլը մեկ էկրանի համար է։ Գրքի ֆայլը ներառում է երկու երեսը։</p>
    <p>19։00–20։00 և փարթիի ընթացքում գլխավոր էկրանին ցուցադրիր AAREA-ի անիմացիան ու լոգոները։ Ձախ պատի համար ընտրիր «Ուղղահայաց», ապա «L5–L7 · Լոգոներ»։ Բացման պահին անցիր համաժողովի նյութերին։ Օրհներգի ձայնը միացրու առանձին։</p>
    <p>Գլխավոր էկրանին և L5–L7-ին յուրաքանչյուր լոգոն ցուցադրվում է 5 վրկ։ L1–L4-ի և գրքի շարքում կան նաև գործընկերների 8 հոլովակները։ Կցված հոլովակները գործում են միայն այդ երկու տարբերակներում։</p>
-   <p>07 և 11 կետերում «Սահիկներ» կոճակով բացիր պատրաստի ներկայացումը։ Սլաքներով փոխիր ծրագրի կետը կամ բացված սահիկը։ Ամբողջ էկրանով դիտելիս Enter-ով անցիր խոսնակի կադրից կցված նյութին և հետ։ Բացատը կանգնեցնում կամ շարունակում է տեսանյութը։ Esc-ը փակում է ամբողջ էկրանով դիտումը։ Այս էջն ինքնուրույն չի փոխում դահլիճի էկրանների ազդանշանը։</p>
+   <p>Սահիկներով ելույթներում առաջին էջը խոսնակի կադրն է։ Սեղմիր → կամ Page Down՝ հաջորդ էջը տեսնելու համար, ← կամ Page Up՝ նախորդին վերադառնալու համար։ Վերջին էջից անցումը հաջորդ ելույթին կատարվում է միայն քո հրահանգով։ Ծրագրի կետերը փոխիր վերևի սլաքներով կամ Shift + ← / → համադրությամբ։</p>
+   <p>Լիաէկրան ռեժիմում Enter-ով անցիր խոսնակի կադրից կցված նյութին և հետ։ Բացատը կանգնեցնում կամ շարունակում է տեսանյութը։ Esc-ը փակում է ամբողջ էկրանով դիտումը։ Այս էջն ինքնուրույն չի փոխում դահլիճի էկրանների ազդանշանը։</p>
    <p>«Պահել նախագիծ» հրամանը ներբեռնում է տեքստերը, նկարներն ու ենթագրերը JSON ֆայլով։ Կցված տեսանյութերն ու սահիկները պահիր առանձին և նորից ընտրիր բացելիս։ Չպահված փոփոխությունները կկորչեն էջը թարմացնելիս։</p>
   </details>
   <div class="foot"><span id="spec"></span><a href="https://aarea.am/congress" rel="noopener" target="_blank">Օրակարգ ↗</a></div>
@@ -50,5 +56,5 @@
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <input hidden id="import" type="file" accept=".json">
-<script src="data.js?v=p2-21d"></script><script src="brand.js?v=p2-21d"></script><script src="slides.js?v=dec22-logos-slides1"></script><script src="art.js?v=dec22-logos-slides1"></script><script src="show.js?v=dec22-qr-books"></script>
+<script src="data.js?v=dec22-red"></script><script src="brand.js?v=p2-21d"></script><script src="slides.js?v=dec22-logos-slides1"></script><script src="art.js?v=dec22-logos-slides1"></script><script src="show.js?v=dec22-red-cover"></script>
 </body></html>
