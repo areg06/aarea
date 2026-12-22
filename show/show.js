@@ -162,7 +162,7 @@ function runAd(index){
  const book=!!file&&format==='book';
  const wall=mode==='rotation'&&onWall();
  const wallPath=EVENT.online?'../media/sponsors.mp4?v=dec22-logos-slides1':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
- const versionTag=base==='rotation'?'?v=dec22-logos-slides1':format==='landscape'?'?v=led2304-1':'';
+ const versionTag=base==='rotation'&&format==='book'?'?v=dec22-qr-books':base==='rotation'?'?v=dec22-logos-slides1':format==='landscape'?'?v=led2304-1':'';
  const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
@@ -353,7 +353,7 @@ async function refresh(){
  sponsor.hidden=!still;
  if(still){
   $('png').disabled=true;
-  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png';
+  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png'+(format==='book'?'?v=dec22-qr-books':'');
   try{
    await sponsor.decode();
    if(version===revision)$('png').disabled=false;
@@ -476,9 +476,10 @@ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
 function openLinkedCue(){
  const key=location.hash.slice(1);
  const sponsor=key==='main'||key==='party-sponsor';
- const n=section(sponsor?(key==='main'?'network':'party'):key);
+ const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':key);
  current=n<0?0:n;slide=0;
  if(key==='main')format='landscape';
+ if(key==='book')format='book';
  mode=sponsor?'sponsor':autoVideo()?'rotation':'card';
  displayList();return refresh();
 }
