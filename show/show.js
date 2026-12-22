@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),art=$('art'),movie=$('movie'),stage=$('stage'),form=$('form'),editor=$('editor');
 const presets=EVENT.cues,sourceFiles=new Map(),project=structuredClone(presets);
 // Each cue has a camera source and optionally a ready-to-play main LED composition.
-const BUNDLED_VIDEOS={mnatsakanyan:{url:'visuals/05-usa.mp4',landscape:'visuals/05-usa.mp4',camera:[84,32,612,1088],name:'05-usa.mp4'},london:{url:'visuals/06-london-source.mp4',landscape:'visuals/06-london.mp4',name:'06-london.mp4'}};
+const BUNDLED_VIDEOS={mnatsakanyan:{url:'visuals/05-usa.mp4',landscape:'visuals/05-usa.mp4',book:'visuals/05-usa-book.mp4',camera:[84,32,612,1088],name:'05-usa.mp4'},london:{url:'visuals/06-london-source.mp4',landscape:'visuals/06-london.mp4',book:'visuals/06-london-book.mp4',name:'06-london.mp4'}};
 const video=document.createElement('video');
 video.playsInline=true;video.preload='metadata';video.loop=false;video.muted=false;
 let filmPainted=false;
@@ -62,7 +62,7 @@ const active=()=>project[current];
 const materials=id=>sourceFiles.get(id)||BUNDLED_DECKS[id]||(BUNDLED_VIDEOS[id]?[BUNDLED_VIDEOS[id]]:[]);
 const clips=()=>materials(active().id);
 const readyFilm=()=>active().kind==='video'&&clips().length>0;
-const framedFilm=()=>format==='landscape'&&clips()[0]?.landscape;
+const framedFilm=()=>format==='book'?clips()[0]?.book:format==='landscape'&&clips()[0]?.landscape;
 // The speaker card is rendered from the live cue. Keep it out of the source deck.
 const pageCount=c=>c.kind==='talk'&&materials(c.id).length ? 1+materials(c.id).length : 0;
 const pageNumber=()=>mode==='file'?slide+2:1;
@@ -209,6 +209,10 @@ function showModes(){
 function updateNotes(){
  const c=active(), notes=$('comment'),add=$('attachments'),msg=$('notice');
  notes.replaceChildren();add.replaceChildren();msg.textContent='';
+ if(format==='book'&&(autoVideo()||c.kind==='video')){
+  const pack=el('a','filename','B1–B2 · 4K ZIP ↓');
+  pack.href='https://github.com/areg06/aarea/releases/download/books-4k-2026-12-22/AAREA-Books-B1-B2-4560x2400-4K.zip';add.append(pack);
+ }
  let main='',sub='',warn='';
  if(mode==='sponsor'){
   main='Գլխավոր հովանավոր · Ameriabank + MyHome';
@@ -245,6 +249,7 @@ function updateNotes(){
  }else if(c.kind==='video'){
   main='Տեսաուղերձ'+(c.topic?' · '+c.topic:'');
   sub=clips().length?'Սեղմիր «Նվագարկել» կամ Enter՝ տեսաուղերձը ձայնով սկսելու համար։ Բացատով դադարեցրու կամ շարունակիր։ Ավարտին էկրանին կվերադառնա խոսնակի կադրը։':'Մինչև հոլովակը ստանալը հասանելի է բացման կադրը։';
+  if(format==='book'&&clips().length)sub='B1–B2 · 4560 × 2400 · Առանց ձայնի։ Սկսիր գլխավոր էկրանի հետ միաժամանակ։ Ձայնը միացրու միայն գլխավոր էկրանից։';
  }else if(c.kind==='welcome'){
   main=c.people[0].role;sub='Ողջույնի խոսք · Բոլոր էկրաններին պահեք խոսնակի կադրը։';
  }else if(c.kind==='talk'){
@@ -273,8 +278,11 @@ function updateNotes(){
  }
  if(clips().length){
   if(c.kind==='video'&&BUNDLED_VIDEOS[c.id]&&!sourceFiles.has(c.id)){
-   const f=BUNDLED_VIDEOS[c.id],a=el('a','filename','Ներբեռնել տեսաուղերձը · MP4 ↓');
-   a.href=f.landscape;a.download=f.name;add.prepend(a);
+   const f=BUNDLED_VIDEOS[c.id],isBook=format==='book';
+   const a=el('a','filename',isBook?'Ներբեռնել B1–B2 · 4560 × 2400 MP4 ↓':'Ներբեռնել տեսաուղերձը · MP4 ↓');
+   a.href=isBook?f.book:f.landscape;
+   a.download=isBook?f.book.split('/').pop():f.name;
+   add.prepend(a);
   }
   if(mode==='file'&&c.kind==='video'){
     add.append(button('Սկզբից',()=>{video.currentTime=0;video.play().catch(()=>{})}));
@@ -335,9 +343,15 @@ function paintVideo(){
  }
  const g=art.getContext('2d',{alpha:false});
  g.drawImage(video,0,0,art.width,art.height);
- if(cap)paintSubtitle(g,cap.text);
+ if(cap){
+  if(format==='book'){
+   for(const dx of [0,2280]){
+    g.save();g.translate(dx,0);paintSubtitle(g,cap.text,2280,active().id==='london'?1510:1810);g.restore();
+   }
+  }else paintSubtitle(g,cap.text);
+ }
 }
-function paintSubtitle(g,text){
+function paintSubtitle(g,text,w=art.width,bottom=art.height*.87){
  // Keep captions inside the camera area, above the speaker name.
  const band=1368,width=band*.93,rows=[];
  g.save();
@@ -349,10 +363,10 @@ function paintSubtitle(g,text){
  }
  if(line)rows.push(line);
  const step=Math.min(49,art.height*.46/rows.length);
- const y=art.height*.87-step*rows.length;
- g.fillStyle='#081822e6';g.fillRect((art.width-band)/2,y-10,band,step*rows.length+20);
+ const y=bottom-step*rows.length;
+ g.fillStyle='#081822e6';g.fillRect((w-band)/2,y-10,band,step*rows.length+20);
  g.fillStyle='#fff';g.font='620 '+Math.floor(step*.8)+'px Space,Noto,sans-serif';
- rows.forEach((r,i)=>g.fillText(r,art.width/2,y+(i+.5)*step,width));
+ rows.forEach((r,i)=>g.fillText(r,w/2,y+(i+.5)*step,width));
  g.restore();
 }
 function playAnimation(){
@@ -415,6 +429,7 @@ async function refresh(){
   runAd(0);return;
  }
  if(readyFilm()){
+  video.muted=format==='book';
   video.src=framedFilm()||clips()[0].url;
   video.load();control();
  }
