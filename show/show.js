@@ -83,6 +83,7 @@ function chapterPicker(){
  }
  if(format==='landscape'||(!logos&&!films))append('AAREA',360);
  for(const [name,hy,en,frames] of partners){
+  if(films&&name==='RED Invest Group'){append(name,600,hy+' · '+en);continue}
   if(films&&!frames)continue;
   append(name+(!logos&&!frames?'  ·  լոգո':''),logos?150:frames||150,hy+' · '+en);
  }
@@ -127,7 +128,9 @@ function preloadNext(){
 const hasPhoto=p=>p.photo && (Object.hasOwn(PORTRAITS,p.photo)||/^data:image\/(?:png|jpeg|webp);base64,/.test(p.photo));
 const displayName=c=>c.kind==='loop'&&c.label==='AAREA և հովանավորներ'?'AAREA և գործընկերներ':(c.kind!=='panel'&&c.people?.[0]?.name)||c.label;
 const section=id=>project.findIndex(c=>c.id===id);
-const dims=()=>FORMATS[format].join(' × ');
+const isPost=()=>autoVideo()&&mode==='rotation'&&mix()==='animation';
+const currentSize=()=>isPost()?[4840,2160]:FORMATS[format];
+const dims=()=>currentSize().join(' × ');
 const autoVideo=()=>active().kind==='loop';
 function el(tag,cls='',text=''){
  const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
@@ -196,12 +199,12 @@ function runAd(index){
  const book=!!file&&format==='book';
  const wall=mode==='rotation'&&onWall();
  const wallPath=EVENT.online?'../media/sponsors.mp4?v=roles22b':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
- const versionTag=format==='book'?'?v=books4k':base==='association'?'':'?v=roles22b';
+ const versionTag=isPost()?'?v=arsen22red':format==='book'?'?v=books4k':base==='association'?'':'?v=roles22b';
  const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
- $('mp4').textContent=format==='book'?'MP4 · 4560 × 2400 ↓':'Ներբեռնել MP4 ↓';
- if(!custom)$('mp4').href=src;
+ $('mp4').textContent=format==='book'?'MP4 · '+dims()+' ↓':'Ներբեռնել MP4 ↓';
+ if(!custom)$('mp4').href=EVENT.online&&isPost()?'https://github.com/areg06/aarea/releases/download/books-4k-2026-12-22/AAREA-B1-B2-POST-RED-Invest-4840x2160.mp4':src;
  movie.hidden=book;art.hidden=!book;
  if(file||wall||base==='logos'||base==='animation')movie.removeAttribute('poster');
  else movie.poster='visuals/association-'+format+'.jpg'+(EVENT.online&&format==='landscape'?'?v=led2304-1':'');
@@ -250,7 +253,7 @@ function showModes(){
 function updateNotes(){
  const c=active(), notes=$('comment'),add=$('attachments'),msg=$('notice');
  notes.replaceChildren();add.replaceChildren();msg.textContent='';
- if(format==='book'&&(autoVideo()||c.kind==='video')){
+ if(format==='book'&&!isPost()&&(autoVideo()||c.kind==='video')){
   const pack=el('a','filename','B1–B2 · 4K ZIP ↓');
   pack.href='https://github.com/areg06/aarea/releases/download/books-4k-2026-12-22/AAREA-Books-B1-B2-4560x2400-4K.zip';add.append(pack);
  }
@@ -263,7 +266,7 @@ function updateNotes(){
   sub=(onWall()?'Ձախ պատի երեք էկրաններին ցուցադրվում է նույն շարքը։ ':format==='landscape'?'Սկզբում ցուցադրվում է AAREA-ի 12 վրկ անիմացիան։ ':'')+'Յուրաքանչյուր լոգոն ու գործընկերոջ կարգավիճակը ցուցադրվում են 5 վրկ։';
   add.append(chapterPicker());
  }else if(autoVideo()&&mode==='rotation'&&mix()==='animation'){
-  main='B1–B2 · 8 հոլովակ · 2 ր 59 վրկ';
+  main='B1–B2 · 9 հոլովակ · 3 ր 19 վրկ';
   sub='Հոլովակները հաջորդում են իրար առանց առանձին լոգոների։';
 
   add.append(chapterPicker());
@@ -338,7 +341,7 @@ function updateNotes(){
  }
  if(c.kind==='talk'&&BUNDLED_DECKS[c.id]&&!sourceFiles.has(c.id)){
   const pdf=el('a','filename','Բացել ներկայացումը · PDF ↗');
-  pdf.href='decks/'+c.id+'.pdf?v=stage22nane';pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
+  pdf.href='decks/'+c.id+'.pdf?v=arsen22red';pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
  }
  if(c.kind==='panel'){
   const links=el('details','credits');
@@ -454,9 +457,9 @@ async function refresh(){
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
  $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||readyFilm());
- $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Գլխավոր LED էկրան',portrait:'Մեկ ուղղահայաց էկրան',book:'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
+ $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Գլխավոր LED էկրան',portrait:'Մեկ ուղղահայաց էկրան',book:isPost()?'Երկու երես՝ յուրաքանչյուրը 2420 × 2160':'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===format)));
- stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='portrait'?'auto':FORMATS[format].join(' / ');
+ stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='portrait'?'auto':currentSize().join(' / ');
  showModes();updateNotes();movie.hidden=!loop||still;art.hidden=loop;
  const sponsor=$('sponsor');
  sponsor.hidden=!still;
