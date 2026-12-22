@@ -155,11 +155,11 @@ function runAd(index){
  const book=!!file&&format==='book';
  const wall=mode==='rotation'&&onWall();
  const wallPath=EVENT.online?'../media/sponsors.mp4?v=roles22b':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
- const versionTag=base==='association'?'':'?v=roles22b';
+ const versionTag=format==='book'?'?v=books4k':base==='association'?'':'?v=roles22b';
  const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
- $('mp4').textContent=EVENT.online&&format==='book'&&mode==='rotation'&&base!=='logos'?'MP4 · 1824 × 960 ↓':'Ներբեռնել MP4 ↓';
+ $('mp4').textContent=format==='book'?'MP4 · 4560 × 2400 ↓':'Ներբեռնել MP4 ↓';
  if(!custom)$('mp4').href=src;
  movie.hidden=book;art.hidden=!book;
  if(file||wall||base==='logos'||base==='animation')movie.removeAttribute('poster');
@@ -220,14 +220,14 @@ function updateNotes(){
  }else if(autoVideo()&&mode==='rotation'&&mix()==='animation'){
   main='B1–B2 · 8 հոլովակ · 2 ր 59 վրկ';
   sub='Հոլովակները հաջորդում են իրար առանց առանձին լոգոների։';
-  if(EVENT.online)sub+=' Կայքում՝ 1824 × 960 դիտման տարբերակ։ Դահլիճում օգտագործեք տեղական 4560 × 2400 ֆայլը։';
+
   add.append(chapterPicker());
  }else if(autoVideo()){
   main=mode==='association'?'12 վրկ  /  AAREA':'AAREA · 8 հոլովակ և 2 լոգո · 3 ր 21 վրկ';
   sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · '+(mode==='association'?'':format==='book'?'B1–B2 · ':'L1–L4 · ')+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Հոլովակները սկսվում են անմիջապես։ Միայն Կառուցապատողների միության և RED Invest Group-ի լոգոներն են ցուցադրվում առանձին՝ 5-ական վրկ։');
   if(mode==='rotation'){
    if(!replaceRotation)add.append(chapterPicker());
-   if(EVENT.online && format==='book' && !replaceRotation)sub+=' Կայքում՝ 1824 × 960 դիտման տարբերակ։ Դահլիճում օգտագործեք տեղական 4560 × 2400 ֆայլը։';
+
    add.append(pick(ads.length?'Փոխել հոլովակները':'Կցել այլ հոլովակներ','video/mp4,video/webm,video/quicktime',setAds,true));
    if(ads.length){
     if(replaceRotation)main='12 վրկ  AAREA';
@@ -537,13 +537,15 @@ $('import').onchange=async e=>{
 };
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
 function openLinkedCue(){
- const key=location.hash.slice(1);
+ const hash=location.hash.slice(1);
+ const bookKey=hash.match(/^book-(pre|post|05|06)$/);
+ const key=bookKey?({pre:'network',post:'party','05':'mnatsakanyan','06':'london'})[bookKey[1]]:hash;
  const sponsor=key==='main'||key==='party-sponsor';
  const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':key);
  current=n<0?0:n;slide=0;
  if(key==='main')format='landscape';
- if(key==='book')format='book';
- mode=sponsor?'sponsor':autoVideo()?'rotation':'card';
+ if(key==='book'||bookKey){format='book';bookMix=hash==='book-post'?'animation':'rotation'}
+ mode=sponsor?'sponsor':hash==='book-pre'?'association':autoVideo()?'rotation':'card';
  displayList();return refresh();
 }
 const ready=Promise.all([document.fonts.load('650 40px Noto','Հայերեն'),document.fonts.load('bold 40px Space','AAREA')]).then(openLinkedCue);
