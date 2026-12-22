@@ -1,8 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id),art=$('art'),movie=$('movie'),stage=$('stage'),form=$('form'),editor=$('editor');
 const presets=EVENT.cues,sourceFiles=new Map(),project=structuredClone(presets);
+// Each cue has a camera source and optionally a ready-to-play main LED composition.
+const BUNDLED_VIDEOS={mnatsakanyan:{url:'visuals/05-usa.mp4',landscape:'visuals/05-usa.mp4',camera:[84,32,612,1088],name:'05-usa.mp4'},london:{url:'visuals/06-london-source.mp4',landscape:'visuals/06-london.mp4',name:'06-london.mp4'}};
 const video=document.createElement('video');
-video.playsInline=true;video.preload='metadata';
+video.playsInline=true;video.preload='metadata';video.loop=false;video.muted=false;
+let filmPainted=false;
+const camera=document.createElement('canvas');
 let format='landscape',mode='rotation',slide=0,photos=[],revision=0,raf=0,current=0,dirty=false,toastTimer;
 let ads=[],replaceRotation=false,adIndex=0;
 // Keep the L5–L7 output selected when switching between networking and party cues.
@@ -55,8 +59,10 @@ function chapterPicker(){
  return picker;
 }
 const active=()=>project[current];
-const materials=id=>sourceFiles.get(id)||BUNDLED_DECKS[id]||[];
+const materials=id=>sourceFiles.get(id)||BUNDLED_DECKS[id]||(BUNDLED_VIDEOS[id]?[BUNDLED_VIDEOS[id]]:[]);
 const clips=()=>materials(active().id);
+const readyFilm=()=>active().kind==='video'&&clips().length>0;
+const framedFilm=()=>format==='landscape'&&clips()[0]?.landscape;
 // The speaker card is rendered from the live cue. Keep it out of the source deck.
 const pageCount=c=>c.kind==='talk'&&materials(c.id).length ? 1+materials(c.id).length : 0;
 const pageNumber=()=>mode==='file'?slide+2:1;
@@ -195,7 +201,10 @@ function showModes(){
   }
   selections.shift();
  }
- selections.forEach(([m,t])=>{const b=button(t,()=>updateMode(m));b.setAttribute('aria-pressed',String(m===mode));bar.append(b)})
+ selections.forEach(([m,t])=>{
+  const b=button(t,()=>m==='file'&&readyFilm()&&mode==='card'?toggle():updateMode(m));
+  b.setAttribute('aria-pressed',String(m===mode));bar.append(b)
+ })
 }
 function updateNotes(){
  const c=active(), notes=$('comment'),add=$('attachments'),msg=$('notice');
@@ -234,7 +243,8 @@ function updateNotes(){
  }else if(c.kind==='flag'){
   main='Բոլոր էկրաններին՝ ՀՀ դրոշը';sub='Օրհներգի սկզբից մինչև վերջին նոտան։ Ձայնը միացրեք առանձին։';
  }else if(c.kind==='video'){
-  main='Տեսաուղերձ'+(c.topic?' · '+c.topic:'');sub=clips().length?'Հոլովակը ցուցադրվում է ամբողջությամբ։ Կարող ես կցել SRT կամ VTT ենթագրեր։':'Մինչև հոլովակը ստանալը հասանելի է բացման կադրը։';
+  main='Տեսաուղերձ'+(c.topic?' · '+c.topic:'');
+  sub=clips().length?'Սեղմիր «Նվագարկել» կամ Enter՝ տեսաուղերձը ձայնով սկսելու համար։ Բացատով դադարեցրու կամ շարունակիր։ Ավարտին էկրանին կվերադառնա խոսնակի կադրը։':'Մինչև հոլովակը ստանալը հասանելի է բացման կադրը։';
  }else if(c.kind==='welcome'){
   main=c.people[0].role;sub='Ողջույնի խոսք · Բոլոր էկրաններին պահեք խոսնակի կադրը։';
  }else if(c.kind==='talk'){
@@ -252,7 +262,7 @@ function updateNotes(){
  }else{main=c.topic;sub='Համաձայնագրերի ստորագրման ընթացքում պահեք այս կադրը բոլոր էկրաններին։'}
  if(main)notes.append(el('strong','',main));notes.append(document.createTextNode(sub));msg.textContent=warn;
  if(c.kind==='video'){
-  add.append(pick('Կցել տեսանյութ','video/mp4,video/webm,video/quicktime',files=>setClips(c,files)));
+  add.append(pick(clips().length?'Փոխել տեսանյութը':'Կցել տեսանյութ','video/mp4,video/webm,video/quicktime',files=>setClips(c,files)));
   add.append(pick('Կցել ենթագրեր','.srt,.vtt',async files=>{
     const parsed=parseCaptions(await files[0].text());
     if(!parsed.length)throw Error('captions');c.captions=parsed;dirty=true;updateNotes();if(mode==='file')paintVideo();
@@ -262,11 +272,19 @@ function updateNotes(){
   add.append(pick(clips().length?'Փոխել սահիկները':'Կցել սահիկներ · PNG / JPG','image/png,image/jpeg,image/webp',f=>setClips(c,f),true));
  }
  if(clips().length){
+  if(c.kind==='video'&&BUNDLED_VIDEOS[c.id]&&!sourceFiles.has(c.id)){
+   const f=BUNDLED_VIDEOS[c.id],a=el('a','filename','Ներբեռնել տեսաուղերձը · MP4 ↓');
+   a.href=f.landscape;a.download=f.name;add.prepend(a);
+  }
   if(mode==='file'&&c.kind==='video'){
     add.append(button('Սկզբից',()=>{video.currentTime=0;video.play().catch(()=>{})}));
   }
   if(c.kind!=='talk'||mode==='file')add.append(el('span','filename',clips()[slide].name));
-  if(sourceFiles.has(c.id))add.append(button(BUNDLED_DECKS[c.id]?'Վերականգնել սկզբնական սահիկները':'Անջատել',()=>{release(c.id);mode='card';slide=0;displayList();refresh()}));
+  if(sourceFiles.has(c.id))add.append(button(BUNDLED_VIDEOS[c.id]?'Վերականգնել տեսաուղերձը':BUNDLED_DECKS[c.id]?'Վերականգնել սկզբնական սահիկները':'Անջատել',()=>{release(c.id);mode='card';slide=0;displayList();refresh()}));
+ }
+ if(c.kind==='talk'&&BUNDLED_DECKS[c.id]&&!sourceFiles.has(c.id)){
+  const pdf=el('a','filename','Բացել ներկայացումը · PDF ↗');
+  pdf.href='decks/'+c.id+'.pdf';pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
  }
  if(c.kind==='panel'){
   const links=el('details','credits');
@@ -304,7 +322,38 @@ function paintVideo(){
  if(video.readyState<2||mode!=='file'||active().kind!=='video')return;
  if(video.ended||(video.paused&&video.currentTime===0)){drawFrame(art,format,active(),photos);return}
  const t=video.currentTime,cap=active().captions?.find(q=>t>=q.start&&t<q.end);
- drawFrame(art,format,active(),photos,video,cap?.text||'');
+ filmPainted=true;
+ if(!framedFilm()){
+  const box=clips()[0]?.camera;
+  if(box){
+   const [x,y,w,h]=box;
+   if(camera.width!==w){camera.width=w;camera.height=h;camera.naturalWidth=w;camera.naturalHeight=h}
+   camera.getContext('2d',{alpha:false}).drawImage(video,x,y,w,h,0,0,w,h);
+  }
+  drawFrame(art,format,active(),photos,box?camera:video,cap?.text||'');
+  return;
+ }
+ const g=art.getContext('2d',{alpha:false});
+ g.drawImage(video,0,0,art.width,art.height);
+ if(cap)paintSubtitle(g,cap.text);
+}
+function paintSubtitle(g,text){
+ // Keep captions inside the camera area, above the speaker name.
+ const band=1368,width=band*.93,rows=[];
+ g.save();
+ g.font='620 39px Space,Noto,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ let line='';
+ for(const word of text.trim().split(/\s+/)){
+  const next=line?line+' '+word:word;
+  if(line&&g.measureText(next).width>width){rows.push(line);line=word}else line=next;
+ }
+ if(line)rows.push(line);
+ const step=Math.min(49,art.height*.46/rows.length);
+ const y=art.height*.87-step*rows.length;
+ g.fillStyle='#081822e6';g.fillRect((art.width-band)/2,y-10,band,step*rows.length+20);
+ g.fillStyle='#fff';g.font='620 '+Math.floor(step*.8)+'px Space,Noto,sans-serif';
+ rows.forEach((r,i)=>g.fillText(r,art.width/2,y+(i+.5)*step,width));
+ g.restore();
 }
 function playAnimation(){
  cancelAnimationFrame(raf);
@@ -317,8 +366,12 @@ function control(){
 }
 function toggle(){
  if($('play').hidden)return;
+ if(readyFilm()&&mode==='card'){
+  mode='file';$('png').hidden=true;
+  showModes();updateNotes();
+ }
  const player=autoVideo()?movie:video;
- if(player.paused)player.play().catch(()=>toast('Ստուգիր տեսանյութի ձևաչափը։'));else player.pause();
+ if(player.paused)player.play().catch(e=>{if(e.name!=='AbortError')toast('Ստուգիր տեսանյութի ձևաչափը։')});else player.pause();
 }
 movie.onpause=control;movie.onerror=()=>{
  if(!autoVideo()||!movie.hasAttribute('src'))return;
@@ -328,7 +381,8 @@ movie.onpause=control;movie.onerror=()=>{
  }else $('notice').textContent='Հոլովակը չի բացվում։ Ստուգիր տեղական visuals պանակը կամ կապը։';
 };
 video.onpause=control;video.onplaying=()=>{playAnimation();control()};
-video.onended=video.onseeked=paintVideo;
+video.onseeked=paintVideo;
+video.onended=()=>{if(video.ended&&readyFilm()&&mode==='file')updateMode('card')};
 video.onerror=()=>{if(video.hasAttribute('src')){$('notice').textContent='Տեսանյութը չի բացվում։ Ընտրիր H.264 MP4։';}};
 async function refresh(){
  const version=++revision,c=active(),loop=autoVideo(),isFilm=c.kind==='video'&&mode==='file';
@@ -339,7 +393,7 @@ async function refresh(){
  $('phase').textContent=(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
- $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||isFilm);
+ $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||readyFilm());
  $('size').textContent=dims();$('spec').textContent=dims()+' px  /  '+({landscape:'Գլխավոր LED էկրան',portrait:'Մեկ ուղղահայաց էկրան',book:'Երկու երես՝ յուրաքանչյուրը 2280 × 2400'})[format];
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===format)));
  stage.classList.toggle('tall',format==='portrait');stage.style.aspectRatio=format==='portrait'?'auto':FORMATS[format].join(' / ');
@@ -348,7 +402,7 @@ async function refresh(){
  sponsor.hidden=!still;
  if(still){
   $('png').disabled=true;
-  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png?v=roles22b';
+  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png';
   try{
    await sponsor.decode();
    if(version===revision)$('png').disabled=false;
@@ -360,6 +414,10 @@ async function refresh(){
  if(loop){
   runAd(0);return;
  }
+ if(readyFilm()){
+  video.src=framedFilm()||clips()[0].url;
+  video.load();control();
+ }
  $('png').disabled=true;
  const pics=await Promise.all((c.people||[]).map(p=>asset(hasPhoto(p)?p.photo:'')));
  if(version!==revision)return;
@@ -369,8 +427,9 @@ async function refresh(){
    src=await asset(clips()[slide].url);if(version!==revision)return;
    if(!src)$('notice').textContent='Նկարը չի բացվում։ Կցիր այլ սահիկ։'
  }
+ // A file:// movie can taint the canvas. Restore a clean bitmap before PNG export.
+ if(filmPainted){art.width=art.width;filmPainted=false}
  drawFrame(art,format,c,photos,src);preloadNext();
- if(isFilm){video.src=clips()[0].url;video.load();control()}
  $('png').disabled=false;
 }
 function shift(d,skipPages=false){
@@ -391,6 +450,11 @@ $('png').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
  if(e.target.closest('select,input,textarea,[contenteditable=true]')||editor.open||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(e.key==='Enter'&&readyFilm()&&(document.fullscreenElement||!e.target.closest('button:not(.cue),a,summary'))){
+  e.preventDefault();
+  if(!e.repeat){if(video.paused)toggle();else updateMode('card')}
+  return;
+ }
  if(e.key==='Enter'&&document.fullscreenElement&&clips().length){e.preventDefault();updateMode(mode==='file'?'card':'file');return}
  if(['ArrowRight','ArrowLeft','PageDown','PageUp'].includes(e.key)){
   e.preventDefault();

@@ -79,16 +79,16 @@ const EVENT = {
       "id": "london",
       "group": 1,
       "kind": "video",
-      "label": "Տեսաուղերձ",
+      "label": "Արթուր Օհաննեսյան",
       "people": [
         {
-          "name": "",
+          "name": "Արթուր Օհաննեսյան",
           "role": "",
           "photo": "",
           "focus": 0.3
         }
       ],
-      "topic": ""
+      "topic": "Լոնդոն"
     },
     {
       "id": "andranik",
@@ -143,7 +143,7 @@ const EVENT = {
       "people": [
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "AAREA Խորհրդի անդամ · Տնօրեն – RED Invest Group",
+          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -284,7 +284,7 @@ const EVENT = {
       "id": "ameria",
       "group": 6,
       "kind": "talk",
-      "label": "Լրացուցիչ ելույթ",
+      "label": "Ամերիաբանկ",
       "people": [
         {
           "name": "",
