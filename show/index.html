@@ -6,15 +6,26 @@
 <meta name="theme-color" content="#0e303e">
 <title>AAREA — Դահլիճի էկրաններ</title>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="show.css?v=dec21-panels2">
-</head>
+<style>.tools .stage-download{border-color:#b9ddcf;color:#fff}
+.cast{display:flex;gap:6px;padding:12px 10px;border-bottom:1px solid var(--line);background:#f7faf9}
+.cast button{flex:1 1 0;display:flex;flex-direction:column;align-items:flex-start;padding:8px 9px;gap:2px;text-align:left;line-height:1.35}
+.cast b{font:700 15px Space,Noto,sans-serif}.cast span{font-size:12px}
+.cast button[aria-pressed=true]{background:#0c554d;color:white;border-color:#0c554d}
+.cast button[aria-pressed=true] b{color:#f4d28d}
+@media(min-width:900px){aside:has(.cast) nav{max-height:calc(100dvh - 204px);overflow:auto}}
+</style></head>
 <body>
 <header>
  <div class="brand"><img src="aarea.svg" alt="Հայաստանի անշարժ գույքի գործակալությունների ասոցիացիա"><div><b>AAREA ՀԱՄԱԺՈՂՈՎ</b><small>Դվին Սթեյջ  /  22.12.2026</small></div></div>
- <div class="row tools"><a href="../?v=roles22b" id="back">← LED քարտեզ</a><button id="load">Բացել նախագիծ</button><button id="save">Պահել նախագիծ</button></div>
+ <div class="row tools"><a href="../?v=roles22b" id="back">← LED քարտեզ</a><a href="https://github.com/areg06/aarea/releases/download/main-led-2026-12-22/AAREA-Main-LED-2304x1152.zip?v=stage22nane" class="stage-download">Գլխավոր LED · ZIP ↓</a><button id="load">Բացել նախագիծ</button><button id="save">Պահել նախագիծ</button></div>
 </header>
 <main>
  <aside>
   <div class="list-title"><h1>Էկրանների ծրագիր</h1><span id="count"></span></div>
+  <div class="cast" role="group" aria-label="Բացման և առաջին պանելի կազմը">
+   <button type="button" data-lineup="v1"><b>V1</b><span>Բաբկեն + Նանե</span></button>
+   <button type="button" data-lineup="v2"><b>V2</b><span>Միայն Սուրեն</span></button>
+  </div>
   <nav aria-label="Ծրագրի հերթականություն" id="list"></nav>
  </aside>
  <section class="work">
@@ -58,5 +69,5 @@
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <input hidden id="import" type="file" accept=".json">
-<script src="data.js?v=main22v3"></script><script src="brand.js?v=p2-21d"></script><script src="slides.js?v=cue08card"></script><script src="art.js?v=main22v3"></script><script src="show.js?v=bookfilms4k"></script>
+<script src="data.js?v=stage22nane"></script><script src="brand.js?v=stage22nane"></script><script src="slides.js?v=stage22nane"></script><script src="art.js?v=stage22nane"></script><script src="show.js?v=stage22nane"></script>
 </body></html>

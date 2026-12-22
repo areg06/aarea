@@ -46,16 +46,16 @@ const EVENT = {
       "topic": ""
     },
     {
-      "id": "suren",
+      "id": "nane",
       "group": 1,
       "kind": "welcome",
-      "label": "Սուրեն Թովմասյան",
+      "label": "Նանե Ղազարյան",
       "people": [
         {
-          "name": "Սուրեն Թովմասյան",
-          "role": "ՀՀ Կադաստրի կոմիտեի նախագահ",
-          "photo": "suren",
-          "focus": 0.72
+          "name": "Նանե Ղազարյան",
+          "role": "ՀՀ կադաստրի կոմիտեի ղեկավարի տեղակալ",
+          "photo": "nane",
+          "focus": 0.3
         }
       ],
       "topic": ""
@@ -143,7 +143,7 @@ const EVENT = {
       "people": [
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր և տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -192,10 +192,10 @@ const EVENT = {
           "focus": 0.54
         },
         {
-          "name": "Սուրեն Թովմասյան",
-          "role": "ՀՀ Կադաստրի կոմիտեի նախագահ",
-          "photo": "suren",
-          "focus": 0.72
+          "name": "Նանե Ղազարյան",
+          "role": "ՀՀ կադաստրի կոմիտեի ղեկավարի տեղակալ",
+          "photo": "nane",
+          "focus": 0.3
         },
         {
           "name": "Գուրգեն Գրիգորյան",
@@ -211,7 +211,7 @@ const EVENT = {
         },
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր և տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -240,13 +240,13 @@ const EVENT = {
           "name": "Գոհար Հակոբյան",
           "role": "Գործառնական տնօրեն – Demar Real Estate",
           "photo": "gohar",
-          "focus": 0.61
+          "focus": 0.46
         },
         {
           "name": "Կիմա Վաղարշակյան",
           "role": "Բիզնեսի զարգացման տնօրեն – Domar Group",
           "photo": "kima",
-          "focus": 0.46
+          "focus": 0.61
         },
         {
           "name": "Վահրամ Գևորգյան",
@@ -268,7 +268,7 @@ const EVENT = {
         },
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր և տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -296,7 +296,63 @@ const EVENT = {
       "topic": ""
     }
   ],
-  "online": true
+  "online": true,
+  "alternatives": {
+    "nane": {
+      "id": "suren",
+      "group": 1,
+      "kind": "welcome",
+      "label": "Սուրեն Թովմասյան",
+      "people": [
+        {
+          "name": "Սուրեն Թովմասյան",
+          "role": "ՀՀ կադաստրի կոմիտեի ղեկավար",
+          "photo": "suren",
+          "focus": 0.72
+        }
+      ],
+      "topic": ""
+    },
+    "panel1": {
+      "id": "panel1",
+      "group": 4,
+      "kind": "panel",
+      "label": "Քննարկում 1",
+      "topic": "Պետություն-մասնավոր փոխգործակցություն․ շուկան՝ նոր կարգավորումների համատեքստում",
+      "people": [
+        {
+          "name": "Գարեգին Խումարյան",
+          "role": "AAREA տնօրեն",
+          "photo": "garegin",
+          "focus": 0.3
+        },
+        {
+          "name": "Սուրեն Թովմասյան",
+          "role": "ՀՀ կադաստրի կոմիտեի ղեկավար",
+          "photo": "suren",
+          "focus": 0.72
+        },
+        {
+          "name": "Գուրգեն Գրիգորյան",
+          "role": "Կառուցապատողների հայկական ասոցիացիայի նախագահ",
+          "photo": "gurgen",
+          "focus": 0.3
+        },
+        {
+          "name": "Անդրանիկ Հարությունով",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր – Silver REA",
+          "photo": "andranik",
+          "focus": 0.3
+        },
+        {
+          "name": "Արսեն Ավետիսյան",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր և տնօրեն – RED Invest Group",
+          "photo": "arsen",
+          "focus": 0.3
+        }
+      ]
+    }
+  }
 };
 const CREDITS = {
   "babken": "https://www.parliament.am/hy/parliament-members/parliament-members/1587/biography/",
@@ -310,5 +366,6 @@ const CREDITS = {
   "garegin": "https://shamshyan.com/hy/article/2026/11/02/1315928",
   "gurgen": "https://employers.am/am/about-us/ruea-board-am",
   "rustam": "https://www.calibri.am/am/about",
-  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2"
+  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2",
+  "nane": "https://www.linkedin.com/posts/naneh-ghazaryan-9286b1230_im-happy-to-share-that-im-starting-a-new-activity-7104166211592073216-mCoa"
 };

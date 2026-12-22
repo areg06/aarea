@@ -155,6 +155,15 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
       const [role,...org]=who.role.split(' – '),company=org.join(' – ');
       if(!company||!role)return measure(who.role,w,h,limit,530,1.22,5);
       const size=measure(company,w,h,limit,530,1.22,1).fs;
+      // Keep a board title separate from the guest's company role.
+      if(role.includes(' · ')){
+        for(let fs=size;fs>=12;fs--){
+          const parts=role.split(' · ').map(t=>measure(t,w,h,fs,530,1.22,3));
+          const rows=parts.flatMap(t=>t.rows).concat(company);
+          if(parts.every(p=>p.fs===fs)&&rows.length<=5&&rows.length*fs*1.22<=h)
+            return {...parts[0],rows,height:rows.length*fs*1.22};
+        }
+      }
       for(let fs=size;fs>=12;fs--){
         const b=measure(role,w,h,fs,530,1.22,4);
         if(b.fs===fs&&b.height+b.step<=h){

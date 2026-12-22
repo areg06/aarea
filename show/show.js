@@ -1,6 +1,43 @@
 'use strict';
 const $=id=>document.getElementById(id),art=$('art'),movie=$('movie'),stage=$('stage'),form=$('form'),editor=$('editor');
-const presets=EVENT.cues,sourceFiles=new Map(),project=structuredClone(presets);
+// The cue numbers on the printed sheet stay fixed for either opening.
+const params=new URLSearchParams(location.search);
+const variants={v1:EVENT.cues,v2:EVENT.cues.map(c=>EVENT.alternatives[c.id]||c)};
+let lineup=params.get('lineup')==='v2'?'v2':'v1',presets=variants[lineup];
+const sourceFiles=new Map(),project=structuredClone(presets);
+const alternateEdits={};
+const isSkipped=i=>lineup==='v2'&&project[i]?.id==='babken';
+const alternateSlots=[3,12];
+let as03=false;
+function nextCue(d){
+ let i=current+d;
+ if(isSkipped(i))i+=d;
+ return i;
+}
+function changeLineup(value){
+ if(value===lineup)return;
+ alternateEdits[lineup]=alternateSlots.map(i=>project[i]);
+ lineup=value;
+ presets=variants[value];
+ alternateSlots.forEach((i,n)=>{project[i]=alternateEdits[value]?.[n]??structuredClone(presets[i])});
+ as03=false;
+}
+function selectLineup(value){
+ if(value===lineup)return;
+ changeLineup(value);
+ const url=new URL(location.href);
+ url.searchParams.set('lineup',value);
+ history.replaceState(null,'',url);
+ if([2,3,12].includes(current))go(isSkipped(current)?3:current);
+ else displayList();
+}
+function showLineup(){
+ document.querySelectorAll('[data-lineup]').forEach(b=>{
+   b.setAttribute('aria-pressed',String(b.dataset.lineup===lineup));
+   b.onclick=()=>selectLineup(b.dataset.lineup);
+ });
+}
+
 // Each cue has a camera source and optionally a ready-to-play main LED composition.
 const BUNDLED_VIDEOS={mnatsakanyan:{url:'visuals/05-usa.mp4',landscape:'visuals/05-usa.mp4',book:'visuals/05-usa-book.mp4',camera:[84,32,612,1088],name:'05-usa.mp4'},london:{url:'visuals/06-london-source.mp4',landscape:'visuals/06-london.mp4',book:'visuals/06-london-book.mp4',name:'06-london.mp4'}};
 const video=document.createElement('video');
@@ -110,13 +147,13 @@ function pick(text,types,each,multiple=false){
  return b;
 }
 function displayList(){
- $('list').replaceChildren();$('count').textContent=project.length;
+ $('list').replaceChildren();showLineup();$('count').textContent=project.length-(lineup==='v2'?1:0);
  for(const [i,group] of EVENT.groups.entries()){
   const box=el('div','chapter'),head=el('h3');head.append(el('time','',EVENT.times[i]),group);box.append(head);
   project.forEach((c,n)=>{
-   if(c.group!==i)return;
+   if(c.group!==i||isSkipped(n))return;
    const b=button('',()=>go(n,true));b.className='cue';b.dataset.id=c.id;
-   b.append(el('span','',c.group===6?'+':String(n+1).padStart(2,'0')),displayName(c));
+   b.append(el('span','',c.group===6?'+':as03&&n===3?'03Բ':String(n+1).padStart(2,'0')),displayName(c));
    if(c.kind==='video')b.append(el('em','','VIDEO'));
    if(pageCount(c))b.append(el('em','',pageCount(c)+' էջ'));
    if(c.kind==='panel' && !c.people.some(p=>p.name))b.append(el('em','','Կազմ'));
@@ -127,8 +164,12 @@ function displayList(){
 }
 function go(index,scroll=false){
  if(index<0||index>=project.length)return;
+ if(isSkipped(index))index=3;
+ as03=false;
  current=index;slide=0;mode=autoVideo()?'rotation':'card';
- history.replaceState(null,'','#'+active().id);
+ const url=new URL(location.href);
+ url.searchParams.set('lineup',lineup);url.hash=active().id;
+ history.replaceState(null,'',url);
  displayList();refresh();
  if(scroll&&innerWidth<=830)$('phase').parentElement.scrollIntoView({block:'start'});
 }
@@ -252,6 +293,11 @@ function updateNotes(){
   if(format==='book'&&clips().length)sub='B1–B2 · 4560 × 2400 · Առանց ձայնի։ Սկսիր գլխավոր էկրանի հետ միաժամանակ։ Ձայնը միացրու միայն գլխավոր էկրանից։';
  }else if(c.kind==='welcome'){
   main=c.people[0].role;sub='Ողջույնի խոսք · Բոլոր էկրաններին պահեք խոսնակի կադրը։';
+  if(c.id==='babken'){
+   const alt=button('03 · Նանե Ղազարյան',()=>{location.hash='nane03'});
+   add.append(alt);
+  }
+  if(as03)sub='Նանեի կադրը երկրորդ անգամ մի ցուցադրեք։ Հաջորդը 05 տեսաուղերձն է։';
  }else if(c.kind==='talk'){
   main=c.topic||'Լրացվում է հաստատումից հետո';
   sub=c.people[0].role||'Անունը, պաշտոնը և թեման լրացրու «Խմբագրել» բաժնում։';
@@ -292,7 +338,7 @@ function updateNotes(){
  }
  if(c.kind==='talk'&&BUNDLED_DECKS[c.id]&&!sourceFiles.has(c.id)){
   const pdf=el('a','filename','Բացել ներկայացումը · PDF ↗');
-  pdf.href='decks/'+c.id+'.pdf'+(c.id==='arayik'?'?v=cue08card':'');pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
+  pdf.href='decks/'+c.id+'.pdf?v=stage22nane';pdf.target='_blank';pdf.rel='noopener';add.prepend(pdf);
  }
  if(c.kind==='panel'){
   const links=el('details','credits');
@@ -404,7 +450,7 @@ async function refresh(){
  for(const v of [video,movie]){v.pause();v.removeAttribute('src');v.load()}
  const still=loop&&mode==='sponsor';
  $('name').textContent=loop&&mode==='rotation'&&onWall()?'L5–L7 · Գործընկերների լոգոներ':still?'Ameriabank + MyHome':displayName(c);
- $('phase').textContent=(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
+ $('phase').textContent=as03?'03Բ · Պահուստային կադր':(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
  $('mp4').hidden=!loop||still;$('png').hidden=(loop&&!still)||isFilm;$('play').hidden=still||!(loop||readyFilm());
@@ -449,7 +495,8 @@ async function refresh(){
 }
 function shift(d,skipPages=false){
  if(!skipPages&&pageCount(active()))return showPage(pageNumber()+d);
- if(current+d>=0&&current+d<project.length&&project[current+d].group!==6)go(current+d);
+ const target=nextCue(d);
+ if(project[target]&&project[target].group!==6)go(target);
 }
 $('play').onclick=toggle;
 $('full').onclick=async()=>{try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen()}catch{toast('Լիաէկրան ռեժիմն այս դիտարկիչում հասանելի չէ։')}};
@@ -460,7 +507,7 @@ $('format').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f&&f!==
 $('png').onclick=()=>{
  if(mode==='sponsor'){download($('sponsor').src,'Ameriabank + MyHome '+FORMATS[format].join('x')+'.png');return}
  const suffix=pageCount(active())?'-'+String(pageNumber()).padStart(2,'0'):'';
- const name='AAREA-'+active().id+'-'+format+suffix+'.png';
+ const name='AAREA-'+(as03?'03-alt-':'')+active().id+(active().id==='panel1'?'-'+lineup:'')+'-'+format+suffix+'.png';
  art.toBlob(blob=>blob&&blobDownload(blob,name));
 };
 document.addEventListener('keydown',e=>{
@@ -525,7 +572,7 @@ form.onsubmit=e=>{
  toast('Փոփոխությունը կիրառվեց։ Պահիր նախագիծը՝ այն հետո բացելու համար։')
 };
 $('save').onclick=()=>{
- blobDownload(new Blob([JSON.stringify({version:1,cues:project})],{type:'application/json'}),'AAREA-show-'+new Date().toISOString().slice(0,10)+'.json');
+ blobDownload(new Blob([JSON.stringify({version:1,lineup,cues:project})],{type:'application/json'}),'AAREA-show-'+new Date().toISOString().slice(0,10)+'.json');
  dirty=false;toast('Նախագիծը պահպանվեց։ Տեսանյութերն ու սահիկները պահիր առանձին։')
 };
 $('load').onclick=()=>$('import').click();
@@ -534,7 +581,8 @@ $('import').onchange=async e=>{
  try{
   const obj=JSON.parse(await file.text());
   if(obj.version!==1||obj.cues?.length!==presets.length)throw Error();
-  const clean=presets.map((c,i)=>{
+  const targetLineup=obj.lineup==='v2'||(!obj.lineup&&obj.cues[3]?.id==='suren')?'v2':'v1';
+  const clean=variants[targetLineup].map((c,i)=>{
    const p=obj.cues[i];if(p.id!==c.id)throw Error();
    const row=structuredClone(c);
    if(typeof p.label==='string'&&p.label.trim())row.label=p.label.trim().slice(0,86);
@@ -547,7 +595,9 @@ $('import').onchange=async e=>{
    return row;
   });
   if(dirty&&!confirm('Բացե՞լ նախագիծը՝ փոխարինելով չպահված փոփոխությունները։'))return;
-  clearAds();sourceFiles.forEach((_,k)=>release(k));project.splice(0,project.length,...clean);dirty=false;go(current);toast('Նախագիծը բացվեց։ Հոլովակներն ու սահիկները կցիր առանձին։');
+  clearAds();sourceFiles.forEach((_,k)=>release(k));changeLineup(targetLineup);
+  for(const k of Object.keys(alternateEdits))delete alternateEdits[k];
+  project.splice(0,project.length,...clean);dirty=false;go(current);toast('Նախագիծը բացվեց։ Հոլովակներն ու սահիկները կցիր առանձին։');
  }catch{toast('Նախագիծը չի բացվում։ Ընտրիր այս ծրագրից պահպանված JSON ֆայլը։')}
 };
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
@@ -555,8 +605,11 @@ function openLinkedCue(){
  const hash=location.hash.slice(1);
  const bookKey=hash.match(/^book-(pre|post|05|06)$/);
  const key=bookKey?({pre:'network',post:'party','05':'mnatsakanyan','06':'london'})[bookKey[1]]:hash;
+ const requested=new URLSearchParams(location.search).get('lineup');
+ changeLineup(key==='suren'?'v2':['babken','nane','nane03'].includes(key)?'v1':requested==='v2'?'v2':'v1');
+ as03=key==='nane03';
  const sponsor=key==='main'||key==='party-sponsor';
- const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':key);
+ const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':as03?'nane':key);
  current=n<0?0:n;slide=0;
  if(key==='main')format='landscape';
  if(key==='book'||bookKey){format='book';bookMix=hash==='book-post'?'animation':'rotation'}
