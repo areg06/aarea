@@ -193,7 +193,7 @@ const EVENT = {
         },
         {
           "name": "Սուրեն Թովմասյան",
-          "role": "ՀՀ կադաստրի կոմիտեի նախագահ",
+          "role": "ՀՀ Կադաստրի կոմիտեի նախագահ",
           "photo": "suren",
           "focus": 0.72
         },
@@ -205,13 +205,13 @@ const EVENT = {
         },
         {
           "name": "Անդրանիկ Հարությունով",
-          "role": "AAREA խորհրդի անդամ · Silver REA-ի հիմնադիր",
+          "role": "AAREA Խորհրդի անդամ · Հիմնադիր – Silver REA",
           "photo": "andranik",
           "focus": 0.3
         },
         {
           "name": "Արսեն Ավետիսյան",
-          "role": "AAREA խորհրդի անդամ · RED Invest Group-ի տնօրեն",
+          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
           "photo": "arsen",
           "focus": 0.3
         }
@@ -231,33 +231,45 @@ const EVENT = {
           "focus": 0.3
         },
         {
+          "name": "Մերի Մովսիսյան",
+          "role": "Հիմնադիր – MERI MOVS",
+          "photo": "meri",
+          "focus": 0.3
+        },
+        {
           "name": "Գոհար Հակոբյան",
-          "role": "Դեմար Ռիելթիի տնօրեն",
+          "role": "Գործառնական տնօրեն – Demar Real Estate",
           "photo": "gohar",
           "focus": 0.61
         },
         {
-          "name": "Վահրամ Գևորգյան",
-          "role": "Ամերիաբանկի երկարաժամկետ բանկինգի թրայբի ղեկավար",
-          "photo": "vahram",
-          "focus": 0.1
-        },
-        {
           "name": "Կիմա Վաղարշակյան",
-          "role": "Դոմար Գրուպի բիզնեսի զարգացման տնօրեն",
+          "role": "Բիզնեսի զարգացման տնօրեն – Domar Group",
           "photo": "kima",
           "focus": 0.46
         },
         {
+          "name": "Վահրամ Գևորգյան",
+          "role": "Երկարաժամկետ բանկինգի թրայբի ղեկավար – Ameriabank",
+          "photo": "vahram",
+          "focus": 0.1
+        },
+        {
           "name": "Համլետ Խնկոյան",
-          "role": "Տուն Էքսպոյի համահիմնադիր",
+          "role": "Հիմնադիր – Toon Expo",
           "photo": "hamlet",
           "focus": 0.035
         },
         {
           "name": "Ռուստամ Գրիգորյան",
-          "role": "Կալիբրիի հիմնադիր",
+          "role": "Հիմնադիր – Calibri group",
           "photo": "rustam",
+          "focus": 0.3
+        },
+        {
+          "name": "Արսեն Ավետիսյան",
+          "role": "Հիմնադիր և տնօրեն – RED Invest Group",
+          "photo": "arsen",
           "focus": 0.3
         }
       ]

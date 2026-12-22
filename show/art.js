@@ -132,9 +132,16 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     const y=L?264:P?292:200;
     const subject=measure(item.topic,usable,L?194:P?336:158,L?69:P?62:47,660,1.19,4);
     const top=printBlock(subject,W/2,y,white,'center')+(L?66:P?58:44);
-    const cols=Math.min(people.length,P?2:B?3:6), rows=Math.ceil(people.length/cols);
+    // Keep all landscape guests on one line. Seven portraits fit as 3+2+2 or 4+3.
+    const count=people.length;
+    const cols=L?count:Math.min(count,(P?2:3)+(count>6?1:0)),rows=Math.ceil(count/cols);
+    const seats=[];
+    for(let r=0;r<rows;r++){
+      const n=Math.floor(count/rows)+(r<count%rows?1:0);
+      for(let c=0;c<n;c++)seats.push({row:r,cx:margin+(c+.5)*usable/n,roleW:usable*.92/n});
+    }
     const box=usable/cols, band=(H-top-(L?36:P?38:15))/rows;
-    const d=Math.floor(Math.min(box*.8,band*(L ? .54 : P ? .475 : .46),L?344:P?362:241));
+    const d=Math.floor(Math.min(box*.8,band*(L ? .54 : P ? .44 : .44),L?344:P?362:241));
     const nameH=L?117:P?95:64, nameSize=L?45:P?39:27;
     const first=top+d+(L?57:P?32:26);
     const textW=box*.92;
@@ -142,10 +149,23 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
     const names=people.map(([who])=>measure(who.name,textW,nameH,nameFont,710,1.17,2));
     const titleY=names.map((name,i)=>first+(L?2*nameFont*1.17:name.height)+(L?15:P?12:9)+(!L&&people[i][1]===0?(P?12:9):0));
     const titleH=titleY.map(y=>band-(y-top)-(L?20:P?37:30));
-    const roleFont=Math.min(...people.map(([who],i)=>measure(who.role,textW,titleH[i],L?32:P?30:23,530,1.22,5).fs));
+    // Keep the company name together on its own line in each speaker caption.
+    function caption(who,i,limit){
+      const w=seats[i].roleW,h=titleH[i];
+      const [role,...org]=who.role.split(' – '),company=org.join(' – ');
+      if(!company||!role)return measure(who.role,w,h,limit,530,1.22,5);
+      const size=measure(company,w,h,limit,530,1.22,1).fs;
+      for(let fs=size;fs>=12;fs--){
+        const b=measure(role,w,h,fs,530,1.22,4);
+        if(b.fs===fs&&b.height+b.step<=h){
+          b.rows.push(company);b.height+=b.step;return b;
+        }
+      }
+      return measure(who.role,w,h,limit,530,1.22,5);
+    }
+    const roleFont=Math.min(...people.map(([who],i)=>caption(who,i,L?32:P?30:23).fs));
     people.forEach(([who,i],idx)=>{
-      const row=Math.floor(idx/cols),col=idx%cols;
-      const cx=W/2+(col-(Math.min(cols,people.length-row*cols)-1)/2)*box;
+      const {row,cx}=seats[idx];
       const at=top+row*band;
       if(photos[i])photo(photos[i],who,cx-d/2,at,d,d,d*.24);
       else{
@@ -171,7 +191,7 @@ function drawFrame(canvas, format, item, photos=[], source=null, subtitle=''){
       }
       const name=names[idx];
       printBlock(name,cx,first+row*band+(L?(2*nameFont*1.17-name.height)/2:i===0?(P?12:9):0),white,'center');
-      printBlock(measure(who.role,textW,titleH[idx],roleFont,530,1.22,5),cx,titleY[idx]+row*band,mint,'center');
+      printBlock(caption(who,idx,roleFont),cx,titleY[idx]+row*band,mint,'center');
     });
   }
   function frame(){

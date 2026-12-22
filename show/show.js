@@ -8,77 +8,45 @@ let ads=[],replaceRotation=false,adIndex=0;
 // Keep the L5–L7 output selected when switching between networking and party cues.
 let leftWall=false;
 const onWall=()=>format==='portrait' && leftWall;
-const logosOnly=()=>format==='landscape' || onWall();
-const chapters=[
-  [
-    "AAREA",
-    0,
-    false
-  ],
-  [
-    "Ameriabank + MyHome",
-    12.0,
-    true
-  ],
-  [
-    "TOON EXPO",
-    61.9667,
-    true
-  ],
-  [
-    "Կառուցապատողների հայկական ասոցիացիա",
-    96.9667,
-    false
-  ],
-  [
-    "ALEX-R",
-    101.9667,
-    true
-  ],
-  [
-    "ARGO",
-    116.9667,
-    true
-  ],
-  [
-    "Banali",
-    180.4,
-    true
-  ],
-  [
-    "RED Invest Group",
-    215.4,
-    false
-  ],
-  [
-    "Silver REA",
-    220.4,
-    true
-  ],
-  [
-    "Meri Movs",
-    255.4,
-    true
-  ],
-  [
-    "Demar Realty",
-    267.4,
-    true
-  ]
+let bookMix='rotation';
+const mix=()=>format==='book'?bookMix:'rotation';
+const logosOnly=()=>format==='landscape'||onWall()||mix()==='logos';
+// Website order, Armenian and English tier, animation length in 30 fps frames.
+// A zero selects the five-second logo card only in the mixed loop.
+const partners=[
+ ["Ameriabank", "Գլխավոր հովանավոր", "General Sponsor", 1349],
+ ["Toon Expo", "Գլխավոր գործընկեր", "General Partner", 900],
+ ["Կառուցապատողների միություն / Builders Association", "Պաշտոնական գործընկեր", "Official Partner", 0],
+ ["ALEX-R", "Հիմնական գործընկերներ", "Key Partner", 300],
+ ["ARGO Realty Company", "Հիմնական գործընկերներ", "Key Partner", 360],
+ ["Banali", "Հիմնական գործընկերներ", "Key Partner", 900],
+ ["RED Invest Group", "Հիմնական գործընկերներ", "Key Partner", 0],
+ ["Silver REA", "Հիմնական գործընկերներ", "Key Partner", 900],
+ ["DEMAR", "Ստրատեգիական գործընկերներ", "Strategic Partner", 450],
+ ["MERI MOVS", "Ստրատեգիական գործընկերներ", "Strategic Partner", 210]
 ];
 function chapterPicker(){
  const picker=el('select','chapters');
- picker.setAttribute('aria-label','Անցնել հովանավորի կադրին');
- picker.append(new Option(logosOnly()?'Անցնել լոգոյին…':'Անցնել հոլովակին…',''));
- const entries=logosOnly()?chapters.slice(1).map(([name],i)=>[name,(onWall()?0:12)+5*i,false]):chapters;
- if(format==='landscape')entries.unshift(chapters[0]);
- for(const [name,sec,film] of entries){
-  const time=Math.round(sec);
+ const logos=logosOnly(),films=mix()==='animation';
+ const title=logos?'Անցնել լոգոյին':films?'Անցնել հոլովակին':'Անցնել կադրին';
+ picker.setAttribute('aria-label',title);
+ picker.append(new Option(title+'…',''));
+ let frame=0;
+ function append(name,frames,role=''){
+  const time=Math.round(frame/30);
   const stamp=[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':');
-  picker.append(new Option(stamp+'  ·  '+name+(!logosOnly()&&!film&&sec?'  ·  լոգո':''),String(sec)));
+  const option=new Option(stamp+'  ·  '+name,String(frame/30));
+  if(role)option.title=role;
+  picker.append(option);
+  frame+=frames;
+ }
+ if(format==='landscape'||(!logos&&!films))append('AAREA',360);
+ for(const [name,hy,en,frames] of partners){
+  if(films&&!frames)continue;
+  append(name+(!logos&&!frames?'  ·  լոգո':''),logos?150:frames||150,hy+' · '+en);
  }
  picker.onchange=()=>{
-  if(!picker.value)return;
+  if(picker.value==='')return;
   const at=Number(picker.value);picker.selectedIndex=0;
   if(adIndex!==0)runAd(0);
   movie.currentTime=at;
@@ -114,7 +82,7 @@ function preloadNext(){
  if(next)asset(next.url);
 }
 const hasPhoto=p=>p.photo && (Object.hasOwn(PORTRAITS,p.photo)||/^data:image\/(?:png|jpeg|webp);base64,/.test(p.photo));
-const displayName=c=>(c.kind!=='panel'&&c.people?.[0]?.name)||c.label;
+const displayName=c=>c.kind==='loop'&&c.label==='AAREA և հովանավորներ'?'AAREA և գործընկերներ':(c.kind!=='panel'&&c.people?.[0]?.name)||c.label;
 const section=id=>project.findIndex(c=>c.id===id);
 const dims=()=>FORMATS[format].join(' × ');
 const autoVideo=()=>active().kind==='loop';
@@ -175,20 +143,20 @@ function setAds(files){
 // Play local sponsor files in both advertising blocks. Keep the source aspect ratio on each book face.
 function runAd(index){
  cancelAnimationFrame(raf);adIndex=index;
- const custom=mode==='rotation'&&!logosOnly()&&ads.length>0;
- const base=custom&&replaceRotation?'association':mode;
+ const custom=mode==='rotation'&&!logosOnly()&&mix()==='rotation'&&ads.length>0;
+ const base=custom&&replaceRotation?'association':mode==='rotation'?mix():mode;
  const file=custom?ads[index-1]:null;
  const book=!!file&&format==='book';
  const wall=mode==='rotation'&&onWall();
- const wallPath=EVENT.online?'../media/sponsors.mp4?v=dec22-logos-slides1':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
- const versionTag=base==='rotation'&&format==='book'?'?v=dec22-qr-books':base==='rotation'?'?v=dec22-logos-slides1':format==='landscape'?'?v=led2304-1':'';
+ const wallPath=EVENT.online?'../media/sponsors.mp4?v=roles22b':'../Hall LEDs/Sponsor spotlight 1152x2048.mp4';
+ const versionTag=base==='association'?'':'?v=roles22b';
  const src=file?file.url:wall?wallPath:'visuals/'+base+'-'+format+'.mp4'+(EVENT.online?versionTag:'');
  const version=revision;
  $('mp4').hidden=custom;
- $('mp4').textContent=EVENT.online&&format==='book'&&mode==='rotation'?'MP4 · 1824 × 960 ↓':'Ներբեռնել MP4 ↓';
+ $('mp4').textContent=EVENT.online&&format==='book'&&mode==='rotation'&&base!=='logos'?'MP4 · 1824 × 960 ↓':'Ներբեռնել MP4 ↓';
  if(!custom)$('mp4').href=src;
  movie.hidden=book;art.hidden=!book;
- if(file||wall)movie.removeAttribute('poster');
+ if(file||wall||base==='logos'||base==='animation')movie.removeAttribute('poster');
  else movie.poster='visuals/association-'+format+'.jpg'+(EVENT.online&&format==='landscape'?'?v=led2304-1':'');
  movie.loop=!custom;movie.muted=true;movie.src=src;
  movie.onended=custom?()=>{if(revision===version)runAd((index+1)%(ads.length+1))}:null;
@@ -220,6 +188,13 @@ function showModes(){
   }
   selections.shift();
  }
+ if(autoVideo()&&format==='book'){
+  for(const [value,label] of [['rotation','Հերթագայություն'],['animation','Միայն հոլովակներ'],['logos','Միայն լոգոներ']]){
+   const b=button(label,()=>{bookMix=value;if(mode==='rotation')refresh();else updateMode('rotation')});
+   b.setAttribute('aria-pressed',String(mode==='rotation'&&bookMix===value));bar.append(b);
+  }
+  selections.shift();
+ }
  selections.forEach(([m,t])=>{const b=button(t,()=>updateMode(m));b.setAttribute('aria-pressed',String(m===mode));bar.append(b)})
 }
 function updateNotes(){
@@ -227,15 +202,20 @@ function updateNotes(){
  notes.replaceChildren();add.replaceChildren();msg.textContent='';
  let main='',sub='',warn='';
  if(mode==='sponsor'){
-  main='Գլխավոր հովանավոր · Ամերիաբանկ + MyHome';
+  main='Գլխավոր հովանավոր · Ameriabank + MyHome';
   sub='Այս կադրը կմնա էկրանին մինչև հաջորդ ընտրությունը։ Շարքը վերսկսելու համար ընտրիր էկրանի համապատասխան կոճակը։';
  }else if(autoVideo()&&mode==='rotation'&&logosOnly()){
-  main=onWall()?'L5–L7 · 10 լոգո · 50 վրկ':'Գլխավոր էկրան · AAREA և 10 լոգո · 1 ր 02 վրկ';
-  sub=(onWall()?'Ձախ պատի երեք էկրաններին ցուցադրվում է նույն շարքը։ ':'Սկզբում ցուցադրվում է AAREA-ի 12 վրկ անիմացիան։ ')+'Յուրաքանչյուր գործընկերոջ լոգոն ու կարգավիճակը մնում են 5 վրկ։';
+  main=format==='landscape'?'Գլխավոր էկրան · AAREA և 10 լոգո · 1 ր 02 վրկ':(onWall()?'L5–L7':'B1–B2')+' · 10 լոգո · 50 վրկ';
+  sub=(onWall()?'Ձախ պատի երեք էկրաններին ցուցադրվում է նույն շարքը։ ':format==='landscape'?'Սկզբում ցուցադրվում է AAREA-ի 12 վրկ անիմացիան։ ':'')+'Յուրաքանչյուր լոգոն ու գործընկերոջ կարգավիճակը ցուցադրվում են 5 վրկ։';
+  add.append(chapterPicker());
+ }else if(autoVideo()&&mode==='rotation'&&mix()==='animation'){
+  main='B1–B2 · 8 հոլովակ · 2 ր 59 վրկ';
+  sub='Հոլովակները հաջորդում են իրար առանց առանձին լոգոների։';
+  if(EVENT.online)sub+=' Կայքում՝ 1824 × 960 դիտման տարբերակ։ Դահլիճում օգտագործեք տեղական 4560 × 2400 ֆայլը։';
   add.append(chapterPicker());
  }else if(autoVideo()){
-  main=mode==='association'?'12 վրկ  /  AAREA':'AAREA · 10 գործընկեր · 8 հոլովակ · 4 ր 47 վրկ';
-  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · '+(mode==='association'?'':format==='book'?'B1–B2 · ':'L1–L4 · ')+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Յուրաքանչյուր լոգոն ցուցադրվում է 5 վրկ, ապա՝ գործընկերոջ հոլովակն առանց ձայնի, եթե այն կա։');
+  main=mode==='association'?'12 վրկ  /  AAREA':'AAREA · 8 հոլովակ և 2 լոգո · 3 ր 21 վրկ';
+  sub=(c.id==='network'?'19։00–20։00':'22։00-ից')+' · '+(mode==='association'?'':format==='book'?'B1–B2 · ':'L1–L4 · ')+(mode==='association'?'Կրկնվող անիմացիա՝ առանց ձայնի։':'Հոլովակները սկսվում են անմիջապես։ Միայն Կառուցապատողների միության և RED Invest Group-ի լոգոներն են ցուցադրվում առանձին՝ 5-ական վրկ։');
   if(mode==='rotation'){
    if(!replaceRotation)add.append(chapterPicker());
    if(EVENT.online && format==='book' && !replaceRotation)sub+=' Կայքում՝ 1824 × 960 դիտման տարբերակ։ Դահլիճում օգտագործեք տեղական 4560 × 2400 ֆայլը։';
@@ -246,7 +226,7 @@ function updateNotes(){
     sub='Նեթվորքինգի և փարթիի համար։ Հոլովակները ցուցադրվում են առանց ձայնի, ըստ ֆայլերի անվան հերթականության։';
     const option=el('label','filename'),check=el('input');check.type='checkbox';check.checked=replaceRotation;
     check.onchange=()=>{replaceRotation=check.checked;refresh()};
-    option.append(check,' Փոխարինել ներկառուցված հովանավորների շարքը');
+    option.append(check,' Փոխարինել ներկառուցված գովազդային շարքը');
     add.append(button('Հեռացնել կցվածները',()=>{clearAds();refresh()}),option,el('span','filename',ads.map(a=>a.name).join('  →  ')));
     warn='Կցված հոլովակները գործարկվում են այս սարքում։ Նոր հերթագայությունը MP4 ֆայլով չի պահպանվում։';
    }
@@ -355,7 +335,7 @@ async function refresh(){
  cancelAnimationFrame(raf);
  for(const v of [video,movie]){v.pause();v.removeAttribute('src');v.load()}
  const still=loop&&mode==='sponsor';
- $('name').textContent=loop&&mode==='rotation'&&onWall()?'L5–L7 · Գործընկերների լոգոներ':still?'Ամերիաբանկ + MyHome':displayName(c);
+ $('name').textContent=loop&&mode==='rotation'&&onWall()?'L5–L7 · Գործընկերների լոգոներ':still?'Ameriabank + MyHome':displayName(c);
  $('phase').textContent=(c.group===6?'':EVENT.times[c.group]+'   /   ')+EVENT.groups[c.group];
  $('edit').hidden=loop||c.kind==='flag';
  $('next').disabled=!project[current+1]||project[current+1].group===6;$('prev').disabled=current===0;
@@ -368,7 +348,7 @@ async function refresh(){
  sponsor.hidden=!still;
  if(still){
   $('png').disabled=true;
-  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png'+(format==='book'?'?v=dec22-qr-books':'');
+  sponsor.src='Main Sponsor/Ameriabank + MyHome '+FORMATS[format].join('x')+'.png?v=roles22b';
   try{
    await sponsor.decode();
    if(version===revision)$('png').disabled=false;
@@ -424,6 +404,7 @@ function field(label,object,property,limit=86,multi=false){
  if(!multi)input.type='text';input.value=object[property]||'';input.maxLength=limit;input.oninput=()=>object[property]=input.value;
  input.dataset.field=property;wrap.append(input);return wrap;
 }
+const PANEL_SLOTS=8; // One moderator and up to seven guests.
 function editForm(){
  const f=$('fields');f.replaceChildren();
  const panel=draft.kind==='panel';
@@ -450,7 +431,7 @@ function editForm(){
   if(panel&&i>0)controls.append(button('Հանել մասնակցին',()=>{draft.people.splice(i,1);editForm()}));
   box.append(controls);f.append(box);
  });
- if(panel&&draft.people.length<6)f.append(button('+ Ավելացնել մասնակից',()=>{draft.people.push({name:'',role:'',photo:'',focus:.3});editForm();f.scrollTop=f.scrollHeight}));
+ if(panel&&draft.people.length<PANEL_SLOTS)f.append(button('+ Ավելացնել մասնակից',()=>{draft.people.push({name:'',role:'',photo:'',focus:.3});editForm();f.scrollTop=f.scrollHeight}));
 }
 $('edit').onclick=()=>{
  draft=structuredClone(active());$('edtitle').textContent=displayName(draft);editForm();editor.showModal();$('fields').scrollTop=0;
@@ -480,7 +461,7 @@ $('import').onchange=async e=>{
    if(typeof p.label==='string'&&p.label.trim())row.label=p.label.trim().slice(0,86);
    if(typeof p.topic==='string')row.topic=p.topic.slice(0,185);
    if(c.people){
-    if(!Array.isArray(p.people)||p.people.length<1||p.people.length>(c.kind==='panel'?6:1))throw Error();
+    if(!Array.isArray(p.people)||p.people.length<1||p.people.length>(c.kind==='panel'?PANEL_SLOTS:1))throw Error();
     row.people=p.people.map(x=>({name:String(x.name||'').slice(0,57),role:String(x.role||'').slice(0,118),photo:hasPhoto(x)?x.photo:'',focus:Number.isFinite(x.focus)?Math.min(1,Math.max(0,x.focus)):.3}));
    }
    if(c.kind==='video'&&Array.isArray(p.captions))row.captions=p.captions.filter(t=>typeof t.text==='string'&&Number.isFinite(t.start)&&Number.isFinite(t.end));
