@@ -55,7 +55,7 @@ const EVENT = {
           "name": "Նանե Ղազարյան",
           "role": "ՀՀ կադաստրի կոմիտեի ղեկավարի տեղակալ",
           "photo": "nane",
-          "focus": 0.3
+          "focus": 0.22
         }
       ],
       "topic": ""
@@ -195,7 +195,7 @@ const EVENT = {
           "name": "Նանե Ղազարյան",
           "role": "ՀՀ կադաստրի կոմիտեի ղեկավարի տեղակալ",
           "photo": "nane",
-          "focus": 0.3
+          "focus": 0.22
         },
         {
           "name": "Գուրգեն Գրիգորյան",
@@ -252,13 +252,13 @@ const EVENT = {
           "name": "Վահրամ Գևորգյան",
           "role": "Երկարաժամկետ բանկինգի թրայբի ղեկավար – Ameriabank",
           "photo": "vahram",
-          "focus": 0.1
+          "focus": 0.035
         },
         {
           "name": "Համլետ Խնկոյան",
           "role": "Հիմնադիր – Toon Expo",
           "photo": "hamlet",
-          "focus": 0.035
+          "focus": 0.3
         },
         {
           "name": "Ռուստամ Գրիգորյան",
@@ -298,21 +298,6 @@ const EVENT = {
   ],
   "online": true,
   "alternatives": {
-    "nane": {
-      "id": "suren",
-      "group": 1,
-      "kind": "welcome",
-      "label": "Սուրեն Թովմասյան",
-      "people": [
-        {
-          "name": "Սուրեն Թովմասյան",
-          "role": "ՀՀ կադաստրի կոմիտեի ղեկավար",
-          "photo": "suren",
-          "focus": 0.72
-        }
-      ],
-      "topic": ""
-    },
     "panel1": {
       "id": "panel1",
       "group": 4,
@@ -327,10 +312,10 @@ const EVENT = {
           "focus": 0.3
         },
         {
-          "name": "Սուրեն Թովմասյան",
-          "role": "ՀՀ կադաստրի կոմիտեի ղեկավար",
-          "photo": "suren",
-          "focus": 0.72
+          "name": "Նանե Ղազարյան",
+          "role": "ՀՀ կադաստրի կոմիտեի ղեկավարի տեղակալ",
+          "photo": "nane",
+          "focus": 0.22
         },
         {
           "name": "Գուրգեն Գրիգորյան",
@@ -356,7 +341,6 @@ const EVENT = {
 };
 const CREDITS = {
   "babken": "https://www.parliament.am/hy/parliament-members/parliament-members/1587/biography/",
-  "suren": "https://cadastre.gov.am/սուրեն-վլադիմիրի-թովմասյան",
   "arayik": "https://ar-go.am/team",
   "arsen": "https://www.redinvest.am/about",
   "meri": "https://www.merimovs.ru/ru/about",
@@ -366,6 +350,6 @@ const CREDITS = {
   "garegin": "https://shamshyan.com/hy/article/2026/11/02/1315928",
   "gurgen": "https://employers.am/am/about-us/ruea-board-am",
   "rustam": "https://www.calibri.am/am/about",
-  "vahram": "https://ameriabank.am/media-room/articleid/1890/loan-refinancing-part-2",
-  "nane": "https://www.linkedin.com/posts/naneh-ghazaryan-9286b1230_im-happy-to-share-that-im-starting-a-new-activity-7104166211592073216-mCoa"
+  "nane": "https://cadastre.gov.am/%D5%B6%D5%A1%D5%B6%D5%A5-%D5%B0%D5%A1%D6%80%D5%B8%D6%82%D5%A9%D5%B5%D5%B8%D6%82%D5%B6%D5%AB-%D5%B2%D5%A1%D5%A6%D5%A1%D6%80%D5%B5%D5%A1%D5%B6",
+  "hamlet": "https://www.facebook.com/photo/?fbid=521677089960344&set=a.521677046627015"
 };

@@ -606,10 +606,10 @@ function openLinkedCue(){
  const bookKey=hash.match(/^book-(pre|post|05|06)$/);
  const key=bookKey?({pre:'network',post:'party','05':'mnatsakanyan','06':'london'})[bookKey[1]]:hash;
  const requested=new URLSearchParams(location.search).get('lineup');
- changeLineup(key==='suren'?'v2':['babken','nane','nane03'].includes(key)?'v1':requested==='v2'?'v2':'v1');
+ changeLineup(key==='suren'?'v2':['babken','nane03'].includes(key)?'v1':requested==='v2'?'v2':'v1');
  as03=key==='nane03';
  const sponsor=key==='main'||key==='party-sponsor';
- const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':as03?'nane':key);
+ const n=section(sponsor?(key==='main'?'network':'party'):key==='book'?'network':as03||key==='suren'?'nane':key);
  current=n<0?0:n;slide=0;
  if(key==='main')format='landscape';
  if(key==='book'||bookKey){format='book';bookMix=hash==='book-post'?'animation':'rotation'}
